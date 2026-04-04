@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useStore, Profile } from '@/lib/store';
 
 export function useAuth() {
-  const setUser = useStore((state) => state.setUser);
+  const setUser = useStore((state: any) => state.setUser);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const supabase = createClient();
