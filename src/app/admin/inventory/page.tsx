@@ -47,7 +47,10 @@ export default function InventoryDashboard() {
   }, [supabase]);
 
   useEffect(() => {
-    fetchProducts();
+    const initFetch = async () => {
+      await fetchProducts();
+    };
+    initFetch();
   }, [fetchProducts]);
 
   const handleSubmit = async (e: React.FormEvent) => {
