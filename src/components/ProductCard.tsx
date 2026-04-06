@@ -11,8 +11,14 @@ export const ProductCard = ({ product }: { product: Product }) => {
   const isFavorite = useStore(state => state.favorites.includes(product.id))
   const addItem = useStore(state => state.addItem)
 
+  // Calculate dummy original price for the 19% OFF visual effect (as per the requested design)
+  // In a real app, this would come from product.original_price or product.mrp
+  const discountPercent = 19;
+  const originalPrice = product.price / (1 - discountPercent / 100);
+
   return (
-    <Card className="flex flex-col relative group transition-all duration-300 hover:shadow-soft hover:-translate-y-1">
+    <Card className="flex flex-col relative group transition-all duration-300 hover:shadow-md hover:-translate-y-1 border border-gray-100 overflow-hidden bg-white rounded-2xl w-full h-full p-0">
+      
       <button 
         onClick={(e) => {
           e.preventDefault()
@@ -20,54 +26,64 @@ export const ProductCard = ({ product }: { product: Product }) => {
         }} 
         className="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/80 backdrop-blur-md shadow-sm hover:scale-110 active:scale-95 transition-all text-gray-400 hover:text-red-500"
       >
-        <Heart size={18} fill={isFavorite ? "currentColor" : "none"} className={isFavorite ? "text-red-500" : ""} />
+        <Heart size={16} fill={isFavorite ? "currentColor" : "none"} className={isFavorite ? "text-red-500" : ""} />
       </button>
 
-      <Link href={`/product/${product.id}`} className="block relative aspect-square w-full bg-gray-50 overflow-hidden p-3 sm:p-4">
+      {/* Badge container - 19% OFF exactly like the image */}
+      <div 
+        className="absolute top-0 left-4 bg-[#216cf2] text-white flex flex-col items-center justify-center z-10 w-12 pt-2 pb-3 font-black tracking-tight"
+        style={{
+          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 50% 88%, 0% 100%)',
+        }}
+      >
+        <span className="text-[13px] leading-tight mt-0.5">19%</span>
+        <span className="text-[10px] leading-tight">OFF</span>
+      </div>
+
+      {/* Image Container */}
+      <Link href={`/product/${product.id}`} className="block relative h-48 w-full bg-[#f4f2ee] overflow-hidden rounded-t-2xl">
          <Image
            src={product.imageUrl || '/placeholder.png'}
            alt={product.name || 'Product'}
            fill
-           className="object-contain group-hover:scale-105 transition-transform duration-500 p-2 sm:p-4"
+           className="object-cover group-hover:scale-105 transition-transform duration-500"
            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"       
         />
       </Link>
 
-      <div className="flex flex-col flex-1 p-4 gap-2">
-        <Link href={`/product/${product.id}`} className="flex-1">
-          <p className="text-xs text-text-secondary font-medium uppercase tracking-wider">{product.category}</p>
-          <h3 className="text-sm font-semibold text-text-primary line-clamp-2 mt-1 leading-tight">{product.name}</h3>
+      {/* Card Content exactly like image */}
+      <div className="flex flex-col flex-1 p-3.5 space-y-3 relative bg-white">
+        <Link href={`/product/${product.id}`} className="block">
+          {/* Title */}
+          <h3 className="text-[15px] font-bold text-gray-900 line-clamp-2 leading-tight tracking-tight mb-1">{product.name}</h3>
+          
+          {/* Unit size text */}
+          <p className="text-sm font-medium text-gray-500">
+             1 {product.unit || 'unit'}
+          </p>
         </Link>
         
-        <div className="flex flex-col gap-3 mt-auto pt-2">        
-          <p className="text-lg font-bold text-primary">${product.price.toFixed(2)}<span className="text-sm text-gray-500 font-medium"> / {product.unit || 'unit'}</span></p>
-          
-          <div className="flex flex-col xl:flex-row justify-between gap-2 w-full">
+        {/* Bottom row aligning Price and Add Button */}
+        <div className="flex items-center justify-between mt-auto pt-1 w-full">
+          {/* Prices */}
+          <div className="flex flex-col leading-none gap-1">
+            <span className="text-[16px] font-bold text-gray-900 tracking-tight">₹{Math.round(product.price)}</span>
+            <span className="text-[12px] text-gray-500 line-through font-medium opacity-80">₹{Math.round(originalPrice)}</span>
+          </div>
+
+          <div className="shrink-0 flex items-center justify-end">
             {!product.inStock ? (
-               <span className="w-full text-xs font-bold text-red-500 bg-red-50 px-2 flex items-center justify-center h-10 rounded-full">Out of Stock</span>    
+               <span className="text-xs font-bold text-red-500 bg-red-50 px-3 py-1.5 rounded disabled opacity-70">Sold Out</span>    
             ) : (
-              <>
-                <Button
-                  className="w-full xl:flex-1 rounded-full text-xs font-bold h-9 px-2"
-                  variant="outline"
+                <button
+                  className="px-5.5 py-1.5 h-8.5 rounded-lg border border-[#1e892c] text-[#1e892c] bg-[#f8fdf9] font-bold text-[13px] uppercase tracking-wide shadow-[0_2px_4px_rgba(30,137,44,0.05)] hover:bg-[#eaf5eb] active:scale-95 transition-all text-center inline-flex items-center justify-center min-w-18.5"
                   onClick={(e: React.MouseEvent) => {
                     e.preventDefault()
                     addItem(product)
                   }}
                 >
-                  Add
-                </Button>
-                <Button
-                  className="w-full xl:flex-1 rounded-full text-xs font-bold h-9 bg-accent hover:bg-[#eab308] text-white px-2"
-                  onClick={(e: React.MouseEvent) => {
-                    e.preventDefault()
-                    addItem(product)
-                    window.location.href = '/checkout'
-                  }}
-                >
-                  Buy Now
-                </Button>
-              </>
+                  ADD
+                </button>
             )}
           </div>
         </div>

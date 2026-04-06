@@ -133,9 +133,10 @@ export default function InventoryDashboard() {
               className="pl-9 pr-4 py-2 text-sm w-64 bg-white border border-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm"
             />
           </div>
-          <button className="p-2 bg-white rounded-full text-gray-500 hover:text-gray-900 shadow-sm border border-gray-100 transition-colors relative">
+          <button title="Notifications" className="p-2 bg-white rounded-full text-gray-500 hover:text-gray-900 shadow-sm border border-gray-100 transition-colors relative">
             <Bell size={18} />
           </button>
+
           <div className="flex items-center gap-3 pl-2 border-l border-gray-200">
             <Image
               src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff"
@@ -147,9 +148,8 @@ export default function InventoryDashboard() {
           </div>
         </div>
       </header>
-
       {/* Main Container */}
-      <div className="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.02)] border border-gray-50 flex flex-col flex-1 overflow-hidden min-h-[500px]">
+      <div className="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.02)] border border-gray-50 flex flex-col flex-1 overflow-hidden min-h-125">
         {/* Header */}
         <div className="p-6 pb-4 border-b border-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h2 className="text-lg font-bold text-gray-900">Products Reference</h2>
@@ -172,7 +172,7 @@ export default function InventoryDashboard() {
           </div>
         ) : (
           <div className="overflow-x-auto w-full">
-             <table className="w-full text-left border-collapse min-w-[800px]">
+             <table className="w-full text-left border-collapse min-w-200">
                 <thead>
                    <tr className="border-b border-gray-100 text-[11px] uppercase tracking-wider text-gray-400 font-bold bg-transparent">
                       <th className="px-6 py-4">Product Name</th>
@@ -203,7 +203,7 @@ export default function InventoryDashboard() {
                            <td className="px-6 py-4 font-bold text-gray-900">${row.price.toFixed(2)} <span className="text-gray-500 font-medium text-xs">/ {row.unit || 'unit'}</span></td>
                          <td className="px-6 py-4"><span className={`font-bold ${row.stock_quantity > 0 ? "text-emerald-600" : "text-red-500"}`}>{row.stock_quantity} Units</span></td>
                          <td className="px-6 py-4 text-right">
-                           <button onClick={() => deleteProduct(row.id)} className="p-1.5 text-red-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors ring-1 ring-transparent hover:ring-red-200 active:scale-95">
+                           <button title="Delete product" onClick={() => deleteProduct(row.id)} className="p-1.5 text-red-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors ring-1 ring-transparent hover:ring-red-200 active:scale-95">
                               <Trash2 size={18} />
                            </button>
                          </td>
@@ -216,8 +216,8 @@ export default function InventoryDashboard() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[200] bg-gray-900/40 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4">
-          <div className="bg-white rounded-[2rem] w-full max-w-lg shadow-xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-200 bg-gray-900/40 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4">
+          <div className="bg-white rounded-4xl w-full max-w-lg shadow-xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-200">
              <div className="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white/90 backdrop-blur-xl z-10">
                <div>
                  <h3 className="text-lg font-bold text-gray-900">Add New Product</h3>
@@ -248,8 +248,8 @@ export default function InventoryDashboard() {
                      <input required type="number" step="0.01" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} placeholder="0.00" className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 transition-colors" />
                    </div>
                    <div>
-                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Unit</label>
-                     <select value={formData.unit} onChange={(e) => setFormData({...formData, unit: e.target.value})} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 text-gray-700">
+                     <label htmlFor="unit" className="block text-sm font-semibold text-gray-700 mb-1.5">Unit</label>
+                     <select id="unit" value={formData.unit} onChange={(e) => setFormData({...formData, unit: e.target.value})} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 text-gray-700">
                        <option value="kg">kg</option>
                        <option value="dozen">dozen</option>
                        <option value="units">units</option>
@@ -274,6 +274,7 @@ export default function InventoryDashboard() {
                      <input 
                         type="file" 
                         accept="image/*" 
+                        aria-label="Product image"
                         onChange={(e) => {
                           if (e.target.files && e.target.files[0]) {
                             setImageFile(e.target.files[0]);

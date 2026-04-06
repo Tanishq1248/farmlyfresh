@@ -25,7 +25,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     category: productData.category,
     price: productData.price,
     imageUrl: (() => {
-      let url = Array.isArray(productData.image_url) ? productData.image_url[0] : (productData.image_url || '/placeholder.png')
+      const url = Array.isArray(productData.image_url) ? productData.image_url[0] : (productData.image_url || '/placeholder.png')
       return url.startsWith('http') || url.startsWith('/') ? url : '/placeholder.png'
     })(),
     description: productData.description,

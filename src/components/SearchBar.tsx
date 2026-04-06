@@ -87,7 +87,7 @@ export const SearchBar = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
                   <p className="text-xs font-semibold text-text-secondary mt-0.5">{product.category}</p>
                 </div>
                 <div className="text-[15px] font-black text-primary">
-                  ${product.price.toFixed(2)}
+                  ₹{product.price.toFixed(2)}
                 </div>
               </button>
             ))}
@@ -100,7 +100,7 @@ export const SearchBar = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
                <Search className="h-8 w-8 text-gray-300" />
             </div>
             <p className="text-base font-bold text-text-primary">No products found</p>
-            <p className="text-sm font-medium text-text-secondary mt-1">Try searching for "Apple" or "Bread"</p>
+            <p className="text-sm font-medium text-text-secondary mt-1">Try searching for &quot;Apple&quot; or &quot;Bread&quot;</p>
           </div>
         )}
       </div>

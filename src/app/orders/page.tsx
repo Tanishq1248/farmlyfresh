@@ -120,7 +120,7 @@ export default function OrdersPage() {
                       <div className="flex items-center gap-4">
                         <div className="text-right">
                           <p className="text-xs font-medium text-text-secondary mb-0.5">Total</p>
-                          <p className="font-bold text-[15px] text-text-primary">${order.total.toFixed(2)}</p>
+                          <p className="font-bold text-[15px] text-text-primary">₹{order.total.toFixed(2)}</p>
                         </div>
                         <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-text-secondary group-hover:bg-primary group-hover:text-white transition-colors">
                           <ChevronRight size={18} strokeWidth={2.5} />
@@ -191,7 +191,7 @@ export default function OrdersPage() {
                   <hr className="border-gray-200 my-2" />
                   <div className="flex justify-between items-center pt-1">
                     <span className="font-bold text-text-primary">Total Paid</span>
-                    <span className="font-black text-lg text-primary">${selectedOrder.total.toFixed(2)}</span>
+                    <span className="font-black text-lg text-primary">₹{selectedOrder.total.toFixed(2)}</span>
                   </div>
                 </div>
               </div>

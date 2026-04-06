@@ -76,9 +76,10 @@ export default function CartPage() {
         router.push('/orders');
       }, 2000);
       
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      alert(`Failed to place order: ${err.message || 'Unknown error'}`);
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      alert(`Failed to place order: ${message}`);
     } finally {
       setIsProcessing(false);
     }
@@ -113,7 +114,7 @@ export default function CartPage() {
               <ShoppingBag size={40} className="text-gray-300" />
             </div>
             <h2 className="text-xl font-bold text-text-primary mb-2">Cart is Empty</h2>
-            <p className="text-text-secondary font-medium mb-8 text-center max-w-[250px]">Looks like you haven't added anything to your cart yet.</p>
+            <p className="text-text-secondary font-medium mb-8 text-center max-w-[250px]">Looks like you haven&apos;t added anything to your cart yet.</p>
             <Link href="/" className="bg-primary text-white font-bold px-8 py-3.5 rounded-2xl hover:bg-primary-dark transition-colors shadow-soft shadow-primary/20 active:scale-95">
               Start Shopping
             </Link>
@@ -141,7 +142,7 @@ export default function CartPage() {
                     <div className="flex-1 flex flex-col justify-center gap-1.5 h-full py-1">
                       <div className="pr-8">
                         <h3 className="text-[15px] font-bold text-text-primary line-clamp-1 leading-tight">{item.name}</h3>
-                        <p className="text-[12px] font-semibold text-text-secondary mt-0.5">${item.price.toFixed(2)} / {item.category === 'Meat' ? 'KG' : 'Unit'}</p>
+                        <p className="text-[12px] font-semibold text-text-secondary mt-0.5">₹{item.price.toFixed(2)} / {item.category === 'Meat' ? 'KG' : 'Unit'}</p>
                       </div>
 
                       <div className="flex items-center justify-between w-full mt-1">
@@ -154,7 +155,7 @@ export default function CartPage() {
 
                         {/* Total Product Price */}
                         <span className="font-bold text-[15px] text-text-primary pr-2">
-                          ${(item.price * item.quantity).toFixed(2)}
+                          ₹{(item.price * item.quantity).toFixed(2)}
                         </span>
                       </div>
                     </div>
@@ -187,28 +188,28 @@ export default function CartPage() {
               <div className="space-y-4 mb-6">
                 <div className="flex justify-between items-center text-[14px]">
                   <span className="text-text-secondary font-medium">Subtotal</span>
-                  <span className="font-bold text-text-primary">${subtotal.toFixed(2)}</span>
+                  <span className="font-bold text-text-primary">₹{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center text-[14px]">
                   <span className="text-text-secondary font-medium">Delivery</span>
-                  <span className="font-bold text-text-primary">${deliveryFee.toFixed(2)}</span>
+                  <span className="font-bold text-text-primary">₹{deliveryFee.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center text-[14px]">
                   <span className="text-text-secondary font-medium">Discount</span>
-                  <span className="font-bold text-emerald-500">-${discount.toFixed(2)}</span>
+                  <span className="font-bold text-emerald-500">-₹{discount.toFixed(2)}</span>
                 </div>
               </div>
               
               <div className="pt-4 border-t border-dashed border-gray-200 mb-8">
                 <div className="flex justify-between items-center">
                   <span className="text-text-secondary font-bold">Total Amount</span>
-                  <span className="font-black text-2xl text-primary">${total.toFixed(2)}</span>
+                  <span className="font-black text-2xl text-primary">₹{total.toFixed(2)}</span>
                 </div>
               </div>
 
               <div className="mt-auto hidden lg:block">
                 <button 
-                  onClick={() => setIsDialogOpen(true)}
+                  onClick={() => router.push('/checkout')}
                   className="flex items-center justify-center w-full py-4 bg-primary text-white font-bold text-[16px] rounded-2xl hover:bg-primary-dark transition-all active:scale-[0.98] shadow-soft shadow-primary/20 gap-2"
                 >
                   Proceed to Checkout <ChevronLeft size={18} className="rotate-180" />
@@ -224,98 +225,17 @@ export default function CartPage() {
           <div className="lg:hidden fixed bottom-0 w-full left-0 bg-white p-5 px-6 border-t border-gray-100 shadow-[0_-10px_40px_rgba(0,0,0,0.04)] z-20">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-bold text-text-secondary">Total Price</span>
-              <span className="text-xl font-black text-primary">${total.toFixed(2)}</span>
+              <span className="text-xl font-black text-primary">₹{total.toFixed(2)}</span>
             </div>
             <button 
-              onClick={() => setIsDialogOpen(true)}
+              onClick={() => router.push('/checkout')}
               className="flex items-center justify-center w-full py-3.5 bg-primary text-white font-bold text-[16px] rounded-2xl hover:bg-primary-dark transition-all active:scale-[0.98] shadow-soft shadow-primary/20"
             >
-              Place Order
+              Proceed to Checkout
             </button>
           </div>
         )}
       </div>
-
-      {/* Checkout Dialog */}
-      {isDialogOpen && (
-        <div className="fixed inset-0 z-[200] flex items-end lg:items-center justify-center p-0 lg:p-4 bg-gray-900/40 backdrop-blur-sm transition-all" onClick={() => setIsDialogOpen(false)}>
-          <div 
-            className="bg-white rounded-t-[2.5rem] lg:rounded-[2rem] p-6 lg:p-8 w-full max-w-md shadow-2xl relative overflow-y-auto max-h-[92vh] animate-in slide-in-from-bottom-8 lg:slide-in-from-bottom-0 lg:fade-in lg:zoom-in-95 duration-300"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Mobile drag indicator */}
-            <div className="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-6 lg:hidden"></div>
-            
-            {orderSuccess ? (
-              <div className="text-center py-8">
-                <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <CheckCircle2 size={40} className="text-emerald-500" />
-                </div>
-                <h2 className="text-2xl font-black text-text-primary mb-2">Order Confirmed!</h2>
-                <p className="text-text-secondary font-medium">Your farm fresh items are on the way.</p>
-              </div>
-            ) : (
-              <>
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-xl font-black text-text-primary">Confirm Order</h2>
-                  <button onClick={() => setIsDialogOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 hover:bg-gray-100 text-text-secondary transition-colors">
-                    <Minus size={16} className="rotate-45" />
-                  </button>
-                </div>
-
-                <div className="space-y-5 mb-8">
-                  <div>
-                     <label className="text-sm font-bold text-text-secondary mb-2 flex items-center gap-2">
-                       <MapPin size={16} /> Delivery Address
-                     </label>
-                     <textarea 
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        placeholder="Enter full delivery address..."
-                        className="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm font-medium text-text-primary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none h-24"
-                     />
-                  </div>
-
-                  <div>
-                     <label className="text-sm font-bold text-text-secondary mb-2 flex items-center gap-2">
-                       <CreditCard size={16} /> Payment Method
-                     </label>
-                     <div className="w-full bg-emerald-50 border-2 border-emerald-500/20 rounded-xl p-4 flex items-center justify-between cursor-pointer">
-                        <div className="flex items-center gap-3">
-                           <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-sm">
-                             <span className="text-emerald-600 font-black text-xs">$$</span>
-                           </div>
-                           <span className="font-bold text-emerald-800 text-sm">Cash on Delivery</span>
-                        </div>
-                        <div className="w-5 h-5 rounded-full border-4 border-emerald-500 bg-white"></div>
-                     </div>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <button 
-                    onClick={() => setIsDialogOpen(false)} 
-                    className="flex-1 py-3.5 bg-gray-50 text-text-primary font-bold rounded-xl hover:bg-gray-100 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button 
-                    onClick={handlePlaceOrder} 
-                    disabled={isProcessing}
-                    className="flex-1 py-3.5 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-all shadow-soft shadow-primary/20 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center"
-                  >
-                    {isProcessing ? (
-                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                    ) : (
-                      `Pay $${total.toFixed(2)}`
-                    )}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

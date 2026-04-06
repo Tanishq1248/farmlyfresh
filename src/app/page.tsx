@@ -11,7 +11,7 @@ import { useEffect } from "react"
 import { createClient } from "@/lib/supabase/client"
 
 export default function Home() {
-  const categories = ["All", "Fruits", "Vegetables", "Dairy", "Bakery", "Meat"] 
+  const categories = ["All", "Fruits", "Vegetables"] 
   const products = useStore((state: CartState) => state.products)
   const setProducts = useStore((state: CartState) => state.setProducts)
   const supabase = createClient()
@@ -98,7 +98,8 @@ export default function Home() {
         <section>
           <div className="flex items-center justify-between mb-4">
              <h3 className="text-xl font-bold text-text-primary tracking-tight">Categories</h3>
-             <button className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors">See All</button>
+             
+             {/* <button className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors"></button> */}
           </div>
           <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4 lg:mx-0 lg:px-0">
             {categories.map((c, i) => (

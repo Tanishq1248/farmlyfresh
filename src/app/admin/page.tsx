@@ -11,10 +11,14 @@ import {
   Eye,
   TrendingUp,
   CreditCard,
-  Calendar
+  Calendar,
+  MapPin,
+  Phone,
+  User
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { IndianAddress, formatIndianAddress } from "@/types/address";
 
 export default function AdminOrders() {
   const supabase = createClient();
@@ -28,17 +32,52 @@ export default function AdminOrders() {
 
   const fetchOrders = async () => {
     setLoading(true);
-    // Fetch orders with profile details
-    const { data, error } = await supabase
-      .from('orders')
-      .select(`
-        *,
-        profiles ( full_name, email )
-      `)
-      .order('created_at', { ascending: false });
+    try {
+      // Fetch orders with all fields
+      const { data, error } = await supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-    if (data) setOrders(data);
-    setLoading(false);
+      if (error) {
+        console.error('Error fetching orders:', error);
+        setOrders([]);
+      } else if (data) {
+        // Fetch profile data separately for each unique user_id
+        const userIds = [...new Set(data.map(o => o.user_id))];
+        
+        if (userIds.length > 0) {
+          const { data: profiles, error: profileError } = await supabase
+            .from('profiles')
+            .select('id, full_name, email')
+            .in('id', userIds);
+          
+          if (profileError) {
+            console.warn('Warning fetching profiles:', profileError);
+          }
+          
+          // Merge profiles with orders
+          const profileMap = profiles ? profiles.reduce((acc: any, p: any) => {
+            acc[p.id] = p;
+            return acc;
+          }, {}) : {};
+          
+          const ordersWithProfiles = data.map(order => ({
+            ...order,
+            profiles: profileMap[order.user_id] || { full_name: 'Guest User', email: 'N/A' }
+          }));
+          
+          setOrders(ordersWithProfiles);
+        } else {
+          setOrders(data);
+        }
+      }
+    } catch (err) {
+      console.error('Exception in fetchOrders:', err);
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const updateOrderStatus = async (id: string, newStatus: string) => {
@@ -109,7 +148,7 @@ export default function AdminOrders() {
       </header>
 
       {/* Main Container */}
-      <div className="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.02)] border border-gray-50 flex flex-col flex-1 overflow-hidden min-h-[500px] ">
+      <div className="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.02)] border border-gray-50 flex flex-col flex-1 overflow-hidden min-h-125">
         {/* Header */}
         <div className="p-6 pb-4 border-b border-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -133,11 +172,12 @@ export default function AdminOrders() {
                <p className="text-sm">Wait for customers to place orders on the app.</p>
              </div>
           ) : (
-            <table className="w-full text-left border-collapse min-w-[900px]">
+            <table className="w-full text-left border-collapse min-w-275">
               <thead>
                 <tr className="border-b border-gray-100 text-[11px] uppercase tracking-wider text-gray-400 font-bold bg-gray-50/30">
                   <th className="px-6 py-4 rounded-tl-xl whitespace-nowrap">Order ID</th>
                   <th className="px-6 py-4 whitespace-nowrap">Customer</th>
+                  <th className="px-6 py-4 whitespace-nowrap">Shipping Address</th>
                   <th className="px-6 py-4 whitespace-nowrap">Date</th>
                   <th className="px-6 py-4 whitespace-nowrap">Amount</th>
                   <th className="px-6 py-4 whitespace-nowrap">Status</th>
@@ -161,11 +201,16 @@ export default function AdminOrders() {
                           </div>
                        </div>
                     </td>
+                    <td className="px-6 py-4 text-gray-600 font-semibold text-xs">
+                       <p className="max-w-xs truncate hover:text-clip" title={order.shipping_address || 'No address'}>
+                         {order.shipping_address ? order.shipping_address.split('\n')[0] : 'No address provided'}
+                       </p>
+                    </td>
                     <td className="px-6 py-4 text-gray-600 font-semibold text-xs whitespace-nowrap">
                        {new Date(order.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </td>
                     <td className="px-6 py-4">
-                       <span className="font-bold text-gray-900">${parseFloat(order.total_amount).toFixed(2)}</span>
+                       <span className="font-bold text-gray-900">₹{parseFloat(order.total_amount).toFixed(2)}</span>
                     </td>
                     <td className="px-6 py-4">
                       {getStatusBadge(order.status)}
@@ -203,8 +248,8 @@ export default function AdminOrders() {
 
       {/* Order Details Modal Placeholder (Optional functionality enhancement) */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-[200] bg-gray-900/40 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4">
-          <div className="bg-white rounded-[2rem] w-full max-w-lg shadow-xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-200 bg-gray-900/40 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4">
+          <div className="bg-white rounded-4xl w-full max-w-lg shadow-xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-200">
              <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-white/90 backdrop-blur-xl z-10">
                <div>
                  <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">Order Details <span className="font-mono text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">#{selectedOrder.id.split('-')[0].toUpperCase()}</span></h3>
@@ -229,7 +274,7 @@ export default function AdminOrders() {
                 <div className="grid grid-cols-2 gap-4">
                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
                       <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1.5"><CreditCard size={14}/> Payment</h4>
-                      <p className="font-bold text-gray-900">${parseFloat(selectedOrder.total_amount).toFixed(2)}</p>
+                      <p className="font-bold text-gray-900">₹{parseFloat(selectedOrder.total_amount).toFixed(2)}</p>
                       <p className="text-xs font-bold text-emerald-600 mt-0.5">Paid via Card</p>
                    </div>
                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
@@ -239,12 +284,77 @@ export default function AdminOrders() {
                 </div>
 
                 <div>
-                   <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Shipping Address</h4>
-                   <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 flex items-start gap-3">
-                      <Truck size={18} className="text-gray-400 mt-0.5 flex-shrink-0" />
-                      <p className="text-sm font-semibold text-gray-700 leading-relaxed">
-                         {selectedOrder.shipping_address || 'No address provided during mock checkout.'}
-                      </p>
+                   <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5"><MapPin size={14}/> Shipping Address</h4>
+                   <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-3">
+                      <div>
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Full Address</p>
+                        <p className="text-sm font-semibold text-gray-700 leading-relaxed whitespace-pre-line">
+                          {selectedOrder.shipping_address || 'No address provided'}
+                        </p>
+                      </div>
+                      
+                      {(() => {
+                        let addressData = null;
+                        
+                        // Try to parse if it's a JSON string
+                        if (selectedOrder.shipping_address_data) {
+                          if (typeof selectedOrder.shipping_address_data === 'string') {
+                            try {
+                              addressData = JSON.parse(selectedOrder.shipping_address_data);
+                            } catch (e) {
+                              addressData = selectedOrder.shipping_address_data;
+                            }
+                          } else {
+                            addressData = selectedOrder.shipping_address_data;
+                          }
+                        }
+                        
+                        return addressData ? (
+                          <div className="border-t border-gray-200 pt-3">
+                            <div className="grid grid-cols-2 gap-3">
+                              {/* Name & Phone */}
+                              <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1"><User size={12} className="inline mr-1" />Name</p>
+                                <p className="text-sm font-semibold text-gray-700">{addressData.fullName}</p>
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1"><Phone size={12} className="inline mr-1" />Contact</p>
+                                <p className="text-sm font-semibold text-gray-700">{addressData.phone}</p>
+                              </div>
+                              
+                              {/* Area & Building */}
+                              <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Area/Locality</p>
+                                <p className="text-sm font-semibold text-gray-700">{addressData.area}</p>
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Building</p>
+                                <p className="text-sm font-semibold text-gray-700">{addressData.buildingNumber}</p>
+                              </div>
+                              
+                              {/* Street & City */}
+                              <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Street</p>
+                                <p className="text-sm font-semibold text-gray-700">{addressData.street}</p>
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">City</p>
+                                <p className="text-sm font-semibold text-gray-700">{addressData.city}</p>
+                              </div>
+                              
+                              {/* PIN Code & State */}
+                              <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">PIN Code</p>
+                                <p className="text-sm font-semibold text-gray-700">{addressData.postalCode}</p>
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">State</p>
+                                <p className="text-sm font-semibold text-gray-700">{addressData.state}</p>
+                              </div>
+                            </div>
+                          </div>
+                        ) : null;
+                      })()}
                    </div>
                 </div>
              </div>

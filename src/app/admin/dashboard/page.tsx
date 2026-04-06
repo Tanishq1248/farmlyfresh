@@ -3,7 +3,7 @@
 import {
   Search,
   Bell,
-  DollarSign,
+  IndianRupee,
   Users,
   Package,
   TrendingUp,
@@ -14,17 +14,17 @@ import {
 
 export default function DashboardOverview() {
   const stats = [
-    { title: "Total Revenue", value: "$45,231.89", diff: "+20.1%", isPositive: true, icon: DollarSign, color: "text-emerald-600", bg: "bg-emerald-50" },
+    { title: "Total Revenue", value: "₹45,231.89", diff: "+20.1%", isPositive: true, icon: IndianRupee, color: "text-emerald-600", bg: "bg-emerald-50" },
     { title: "Active Customers", value: "2,314", diff: "+15.4%", isPositive: true, icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
     { title: "Total Products", value: "1,204", diff: "+4.3%", isPositive: true, icon: Package, color: "text-purple-600", bg: "bg-purple-50" },
     { title: "Conversion Rate", value: "3.24%", diff: "-1.2%", isPositive: false, icon: TrendingUp, color: "text-orange-500", bg: "bg-orange-50" },
   ];
 
   const topProducts = [
-    { name: "Organic Bananas", sales: "420", amount: "$1,240.00", img: "https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=64&q=80" },
-    { name: "Whole Wheat Bread", sales: "310", amount: "$1,080.00", img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=64&q=80" },
-    { name: "Farm Fresh Eggs", sales: "285", amount: "$1,710.00", img: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=64&q=80" },
-    { name: "Organic Milk", sales: "214", amount: "$1,388.00", img: "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=64&q=80" },
+    { name: "Organic Bananas", sales: "420", amount: "₹1,240.00", img: "https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=64&q=80" },
+    { name: "Whole Wheat Bread", sales: "310", amount: "₹1,080.00", img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=64&q=80" },
+    { name: "Farm Fresh Eggs", sales: "285", amount: "₹1,710.00", img: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=64&q=80" },
+    { name: "Organic Milk", sales: "214", amount: "₹1,388.00", img: "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=64&q=80" },
   ];
 
   // Dummy Chart Heights for bars (0-100 scale simulating %)

@@ -17,6 +17,7 @@ export default function ProductClientView({ product: initialProduct }: { product
   const isFavorite = useStore(state => state.favorites.includes(product.id));
   const toggleFavorite = useStore(state => state.toggleFavorite);
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [reviews, setReviews] = useState<any[]>([]);
   const [isWritingReview, setIsWritingReview] = useState(false);
   const [newRating, setNewRating] = useState(5);
@@ -24,10 +25,7 @@ export default function ProductClientView({ product: initialProduct }: { product
   const [submittingReview, setSubmittingReview] = useState(false);
   const supabase = createClient();
 
-  useEffect(() => {
-    fetchReviews();
-  }, [product.id]);
-
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const fetchReviews = async () => {
     const { data } = await supabase
       .from('reviews')
@@ -37,6 +35,10 @@ export default function ProductClientView({ product: initialProduct }: { product
     
     if (data) setReviews(data);
   };
+
+  useEffect(() => {
+    fetchReviews();
+  }, [product.id]);
 
   const submitReview = async () => {
     setSubmittingReview(true);
@@ -76,7 +78,7 @@ export default function ProductClientView({ product: initialProduct }: { product
       {/* Top Header Mockup based on image */}
       <header className="w-full bg-white border-b border-gray-100 flex items-center justify-between px-4 sm:px-8 py-4 sticky top-0 z-40 shadow-sm max-w-7xl">
         <div className="flex items-center gap-4 sm:gap-6">
-          <Link href="/" className="text-xl sm:text-2xl font-black text-primary tracking-tight">grocero</Link>
+          <Link href="/" className="text-xl sm:text-2xl font-black text-primary tracking-tight">Farm Fresh</Link>
           <div className="hidden xl:flex items-center bg-gray-50 rounded-full px-4 py-2 border border-gray-200 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 transition-all w-96">
              <div className="flex items-center gap-2 pr-4 border-r border-gray-200">
                <span className="text-sm font-medium text-text-primary whitespace-nowrap">All Categories</span>
@@ -87,15 +89,7 @@ export default function ProductClientView({ product: initialProduct }: { product
           </div>
         </div>
         
-        <div className="hidden lg:flex lg:gap-6 xl:gap-8 items-center text-sm font-medium text-text-secondary">
-           <Link href="/" className="hover:text-primary transition-colors">Home</Link>
-           <Link href="/shop" className="text-text-primary border-b-2 border-primary pb-1">Shop</Link>
-           <Link href="/fruits" className="hover:text-primary transition-colors">Fruits</Link>
-           <Link href="/vegetables" className="hover:text-primary transition-colors">Vegetables</Link>
-           <Link href="/beverages" className="hover:text-primary transition-colors">Beverages</Link>
-           <Link href="/about" className="hover:text-primary transition-colors">About us</Link>
-           <Link href="/blogs" className="hover:text-primary transition-colors">Blogs</Link>
-        </div>
+        
 
         <div className="flex items-center gap-4 text-text-secondary">
           <button onClick={() => toggleFavorite(product.id)} className="hover:text-primary transition-colors">
@@ -110,12 +104,7 @@ export default function ProductClientView({ product: initialProduct }: { product
       <main className="w-full max-w-6xl px-4 py-6 sm:py-8 flex flex-col gap-8 sm:gap-12 bg-white sm:mt-8 rounded-none sm:rounded-3xl shadow-sm mb-12">
         
         {/* Breadcrumb Header */}
-        <div className="text-center space-y-1 sm:space-y-2 mt-2 sm:mt-4">
-           <h1 className="text-2xl sm:text-3xl font-bold text-text-primary">Shop</h1>
-           <p className="text-xs sm:text-sm font-medium text-text-secondary">
-             <Link href="/" className="hover:text-primary">Home</Link> / Shop
-           </p>
-        </div>
+        
 
         {/* Product Top Section */}
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 lg:px-8 mt-4">
@@ -152,13 +141,11 @@ export default function ProductClientView({ product: initialProduct }: { product
               </div>
 
               <div className="flex items-center gap-4">
-                 <span className="text-2xl font-bold text-text-primary">${product.price.toFixed(2)}</span>
-                 <span className="text-xl font-semibold text-text-secondary line-through opacity-60">${(product.price * 1.25).toFixed(2)}</span>
+                 <span className="text-2xl font-bold text-text-primary">₹{product.price.toFixed(2)}</span>
+                 <span className="text-xl font-semibold text-text-secondary line-through opacity-60">₹{(product.price * 1.25).toFixed(2)}</span>
               </div>
 
-              <p className="text-text-secondary text-sm leading-relaxed max-w-md">
-                 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore.
-              </p>
+             
 
               <div className="space-y-3">
                  <h3 className="text-sm font-bold text-text-primary">Weight</h3>

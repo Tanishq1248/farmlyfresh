@@ -60,7 +60,7 @@ export default function ProfilePage() {
   }
 
   const accountSettings: SettingItem[] = [
-    { icon: MapPin, label: "Delivery Addresses", desc: "Manage your saved addresses", href: "#" },
+    { icon: MapPin, label: "Delivery Addresses", desc: "Manage your saved addresses", href: "/profile/addresses" },
     { icon: CreditCard, label: "Payment Methods", desc: "Manage cards and payment options", href: "#" },
     { icon: Bell, label: "Notifications", desc: "Manage alerts and preferences", href: "#" }
   ]
