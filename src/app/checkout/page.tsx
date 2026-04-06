@@ -316,7 +316,7 @@ export default function CheckoutPage() {
           </div>
 
           {/* Right Column (Payment, Order, Summary) */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 space-y-6 pb-32 lg:pb-0">
             
             {/* Payment Method */}
             <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
@@ -399,7 +399,7 @@ export default function CheckoutPage() {
       </div>
       
       {/* Mobile Sticky CTA */}
-      <div className="fixed bottom-0 left-0 w-full bg-white rounded-t-[2rem] p-6 shadow-[0_-10px_40px_rgba(0,0,0,0.08)] lg:hidden z-50">
+      <div className="fixed bottom-0 left-0 w-full bg-white rounded-t-[2rem] p-6 pb-8 shadow-[0_-10px_40px_rgba(0,0,0,0.08)] lg:hidden z-50">
          <div className="flex justify-between items-center mb-4">
             <span className="font-bold text-gray-500">Total:</span>
             <span className="font-black text-xl text-[#22C55E]">₹{total.toFixed(2)}</span>

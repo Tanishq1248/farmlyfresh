@@ -10,6 +10,11 @@ export const BottomNavigation = () => {
   const pathname = usePathname()
   const favorites = useStore(state => state.favorites)
   
+  // Hide bottom navigation on specific pages
+  const hiddenRoutes = ['/checkout', '/cart', '/product']
+  const isHidden = pathname && hiddenRoutes.some(route => pathname.startsWith(route))
+  if (isHidden) return null
+  
   const navItems = [
     { label: 'Home', icon: Home, href: '/' },
     { label: 'Orders', icon: Package, href: '/orders' },

@@ -222,7 +222,7 @@ export default function CartPage() {
 
         {/* Mobile Checkout Button Fixed Bottom */}
         {items.length > 0 && (
-          <div className="lg:hidden fixed bottom-0 w-full left-0 bg-white p-5 px-6 border-t border-gray-100 shadow-[0_-10px_40px_rgba(0,0,0,0.04)] z-20">
+          <div className="lg:hidden fixed bottom-0 w-full left-0 bg-white p-5 px-6 pb-8 border-t border-gray-100 shadow-[0_-10px_40px_rgba(0,0,0,0.04)] z-50">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-bold text-text-secondary">Total Price</span>
               <span className="text-xl font-black text-primary">₹{total.toFixed(2)}</span>
