@@ -11,24 +11,104 @@ import {
   ArrowDownRight,
   MoreHorizontal
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 export default function DashboardOverview() {
+  const [statsData, setStatsData] = useState({
+    totalRevenue: 0,
+    activeCustomers: 0,
+    totalProducts: 0,
+    conversionRate: 0,
+  });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [topProducts, setTopProducts] = useState<any[]>([]);
+  const [chartBars, setChartBars] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
+  const [chartAmounts, setChartAmounts] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
+  const supabase = createClient();
+
+  useEffect(() => {
+    async function fetchDashboardData() {
+      try {
+        // 1. Total Revenue & Chart Data from Orders
+        const { data: orders } = await supabase.from('orders').select('total_amount, created_at, user_id');
+        
+        let revenue = 0;
+        const dailyTotals = [0, 0, 0, 0, 0, 0, 0]; // Mon to Sun
+        const uniqueCustomers = new Set();
+        
+        if (orders) {
+          orders.forEach(order => {
+             const amt = parseFloat(order.total_amount) || 0;
+             revenue += amt;
+             if (order.user_id) uniqueCustomers.add(order.user_id);
+             
+             // Chart logic: Group by day of week
+             const date = new Date(order.created_at);
+             // getDay() is 0 (Sun) to 6 (Sat). We want 0=Mon, 6=Sun
+             const dayIndex = date.getDay() === 0 ? 6 : date.getDay() - 1;
+             
+             // Check if within the last 7 days for "This Week"
+             const now = new Date();
+             const diffTime = Math.abs(now.getTime() - date.getTime());
+             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+             if (diffDays <= 7) {
+                dailyTotals[dayIndex] += amt;
+             }
+          });
+        }
+        
+        const maxDaily = Math.max(...dailyTotals, 1);
+        const bars = dailyTotals.map(t => Math.max((t / maxDaily) * 100, 2)); // min height 2% just for visibility if 0
+        
+        // If all amounts are exactly 0, drop the chart bars to 0.
+        if (maxDaily === 1 && dailyTotals.every(t => t === 0)) {
+           setChartBars([0,0,0,0,0,0,0]);
+        } else {
+           setChartBars(bars);
+        }
+        setChartAmounts(dailyTotals);
+        
+        // 2. Active Customers
+        const { count: userCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
+        
+        // 3. Total Products
+        const { data: products, count: productCount } = await supabase.from('products').select('*', { count: 'exact' });
+        
+        // 4. Top Products (Fallback to real products with 0 sales)
+        const productsList = products?.slice(0, 4).map(p => ({
+           id: p.id,
+           name: p.name,
+           sales: "0",
+           amount: "₹0.00",
+           img: p.image_url && typeof p.image_url === 'string' && p.image_url.startsWith('http') ? p.image_url : '/placeholder.png'
+        })) || [];
+        
+        setTopProducts(productsList);
+
+        setStatsData({
+          totalRevenue: revenue,
+          activeCustomers: userCount || uniqueCustomers.size,
+          totalProducts: productCount || 0,
+          conversionRate: 0, // Cannot track conversion rate correctly without analytics
+        });
+        
+      } catch (err) {
+        console.error("Failed to fetch dashboard data", err);
+      }
+    }
+    
+    fetchDashboardData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const stats = [
-    { title: "Total Revenue", value: "₹45,231.89", diff: "+20.1%", isPositive: true, icon: IndianRupee, color: "text-emerald-600", bg: "bg-emerald-50" },
-    { title: "Active Customers", value: "2,314", diff: "+15.4%", isPositive: true, icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
-    { title: "Total Products", value: "1,204", diff: "+4.3%", isPositive: true, icon: Package, color: "text-purple-600", bg: "bg-purple-50" },
-    { title: "Conversion Rate", value: "3.24%", diff: "-1.2%", isPositive: false, icon: TrendingUp, color: "text-orange-500", bg: "bg-orange-50" },
+    { title: "Total Revenue", value: `₹${statsData.totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, diff: "0.0%", isPositive: true, icon: IndianRupee, color: "text-emerald-600", bg: "bg-emerald-50" },
+    { title: "Active Customers", value: statsData.activeCustomers.toLocaleString('en-IN'), diff: "0.0%", isPositive: true, icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
+    { title: "Total Products", value: statsData.totalProducts.toLocaleString('en-IN'), diff: "0.0%", isPositive: true, icon: Package, color: "text-purple-600", bg: "bg-purple-50" },
+    { title: "Conversion Rate", value: `${statsData.conversionRate.toFixed(2)}%`, diff: "0.0%", isPositive: false, icon: TrendingUp, color: "text-orange-500", bg: "bg-orange-50" },
   ];
-
-  const topProducts = [
-    { name: "Organic Bananas", sales: "420", amount: "₹1,240.00", img: "https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=64&q=80" },
-    { name: "Whole Wheat Bread", sales: "310", amount: "₹1,080.00", img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=64&q=80" },
-    { name: "Farm Fresh Eggs", sales: "285", amount: "₹1,710.00", img: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=64&q=80" },
-    { name: "Organic Milk", sales: "214", amount: "₹1,388.00", img: "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=64&q=80" },
-  ];
-
-  // Dummy Chart Heights for bars (0-100 scale simulating %)
-  const chartBars = [40, 70, 45, 90, 65, 85, 100];
 
   return (
     <main className="flex-1 flex flex-col h-full px-4 lg:px-8 py-6 w-full">
@@ -39,7 +119,7 @@ export default function DashboardOverview() {
             Dashboard Overview
           </h1>
           <p className="text-sm text-gray-500 font-medium">
-            Welcome back! Here's what's happening with your store today.
+            Welcome back! Here&apos;s what&apos;s happening with your store today.
           </p>
         </div>
 
@@ -103,8 +183,8 @@ export default function DashboardOverview() {
                      className="w-full bg-primary rounded-t-lg transition-all duration-500 ease-out flex items-end justify-center pb-2" 
                      style={{height: `${h}%`}}
                    >
-                     <div className="absolute -top-8 bg-gray-900 text-white text-xs font-bold px-2.5 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-sm z-50">
-                        ${h * 120}
+                     <div className="absolute -top-8 bg-gray-900 text-white text-xs font-bold px-2.5 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-sm z-50 whitespace-nowrap">
+                        ₹{chartAmounts[i]}
                      </div>
                    </div>
                 </div>
@@ -132,8 +212,10 @@ export default function DashboardOverview() {
            </div>
            
            <div className="flex flex-col gap-5">
-              {topProducts.map((p, i) => (
-                <div key={i} className="flex items-center gap-3 group cursor-pointer p-2 -m-2 rounded-xl hover:bg-gray-50 transition-colors">
+              {topProducts.length === 0 ? (
+                <div className="text-center text-gray-500 py-8 text-sm">No products found</div>
+              ) : topProducts.map((p, i) => (
+                <div key={p.id || i} className="flex items-center gap-3 group cursor-pointer p-2 -m-2 rounded-xl hover:bg-gray-50 transition-colors">
                    <img src={p.img} alt={p.name} className="w-12 h-12 rounded-xl object-cover border border-gray-100 shadow-sm" />
                    <div className="flex-1">
                       <h4 className="font-bold text-gray-900 text-sm group-hover:text-primary transition-colors">{p.name}</h4>

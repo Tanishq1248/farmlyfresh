@@ -25,24 +25,17 @@ export interface FormattedAddress {
 }
 
 export const PUNE_AREAS = [
-  'Aundh',
-  'Baner',
-  'Bavdhan',
-  'Bhosari',
-  'Camp',
-  'Katraj',
-  'Kalyani Nagar',
-  'Kharadi',
-  'Koregaon Park',
-  'Model Colony',
-  'Paud Road',
-  'Sadashiv Peth',
-  'Sangamwadi',
-  'Shivajinagar',
-  'Viman Nagar',
-  'Wanowrie',
-  'Warje',
-  'Yerawada',
+  'Amanora Park Town',
+  'Bhekrai Nagar',
+  'Fursungi',
+  'Gondhale Nagar',
+  'Kale Padal',
+  'Magarpatta City',
+  'Manjri',
+  'Ramtekdi',
+  'Sadesatara Nali',
+  'Sasane Nagar',
+  'Sayyad Nagar',
   'Other'
 ];
 

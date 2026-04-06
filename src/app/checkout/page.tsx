@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useStore } from '@/lib/store'
+import { formatQuantity } from '@/lib/utils'
 import { ChevronLeft, MoreVertical, Check, Package, ShoppingBag, Truck, MapPin, Trash2, Minus, Plus, AlertCircle, Smartphone, Banknote, Store } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -44,7 +45,7 @@ export default function CheckoutPage() {
   const [customAddress, setCustomAddress] = useState<IndianAddress>({
     fullName: '',
     phone: '',
-    area: 'Baner',
+    area: 'Magarpatta City',
     buildingNumber: '',
     street: '',
     city: 'Pune',
@@ -359,9 +360,9 @@ export default function CheckoutPage() {
                      </div>
                      <div className="flex-1">
                        <h4 className="text-sm font-bold truncate pr-6">{item.name}</h4>
-                       <p className="text-xs text-text-secondary mt-0.5 mb-2">{item.category}</p>
+                       <p className="text-xs text-text-secondary mt-0.5 mb-2">{formatQuantity(item.unit, item.quantity)}</p>
                        <div className="flex items-center justify-between">
-                         <span className="font-bold text-sm text-text-primary">₹{item.price.toFixed(2)}</span>
+                         <span className="font-bold text-sm text-text-primary">₹{(item.price * item.quantity).toFixed(2)}</span>
                          
                          <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-1.5 py-1">
                             <button onClick={() => decrementItem(item.id)} className="w-5 h-5 rounded hover:bg-white flex items-center justify-center shadow-sm text-text-secondary"><Minus size={12}/></button>

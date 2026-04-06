@@ -5,6 +5,7 @@ import { Heart, Plus } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Product, useStore } from '@/lib/store'
+import { formatQuantity } from '@/lib/utils'
 
 export const ProductCard = ({ product }: { product: Product }) => {
   const toggleFavorite = useStore(state => state.toggleFavorite)
@@ -59,7 +60,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
           
           {/* Unit size text */}
           <p className="text-sm font-medium text-gray-500">
-             1 {product.unit || 'unit'}
+             {formatQuantity(product.unit, 1)}
           </p>
         </Link>
         

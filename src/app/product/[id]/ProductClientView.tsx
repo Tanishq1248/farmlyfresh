@@ -5,10 +5,10 @@ import { ShoppingCart, Star, Heart, Search, User, ChevronDown, Check, Minus, Plu
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { formatQuantity } from "@/lib/utils";
 
 export default function ProductClientView({ product: initialProduct }: { product: Product }) {
-  const [quantity, setQuantity] = useState(4);
-  const [selectedWeight, setSelectedWeight] = useState("500 g");
+  const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("Rating & Reviews");
   const addItem = useStore((state) => state.addItem);
   const products = useStore((state) => state.products);
@@ -68,7 +68,7 @@ export default function ProductClientView({ product: initialProduct }: { product
     setSubmittingReview(false);
   };
 
-  const weights = ["500 g", "1 Kg", "2 Kg", "5 Kg"];
+  const multipliers = [1, 2, 3, 4, 5];
   
   // Dummy thumbnails (repeating main image for mockup)
   const thumbnails = [product.imageUrl, product.imageUrl, product.imageUrl];
@@ -141,26 +141,27 @@ export default function ProductClientView({ product: initialProduct }: { product
               </div>
 
               <div className="flex items-center gap-4">
-                 <span className="text-2xl font-bold text-text-primary">₹{product.price.toFixed(2)}</span>
-                 <span className="text-xl font-semibold text-text-secondary line-through opacity-60">₹{(product.price * 1.25).toFixed(2)}</span>
+                 <span className="text-2xl font-bold text-text-primary">₹{(product.price * quantity).toFixed(2)}</span>
+                 <span className="text-xl font-semibold text-text-secondary line-through opacity-60">₹{(product.price * 1.25 * quantity).toFixed(2)}</span>
+                 <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded">19% OFF</span>
               </div>
 
              
 
               <div className="space-y-3">
-                 <h3 className="text-sm font-bold text-text-primary">Weight</h3>
+                 <h3 className="text-sm font-bold text-text-primary">Quantity Options</h3>
                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                   {weights.map((w) => (
+                   {multipliers.map((m) => (
                      <button
-                       key={w}
-                       onClick={() => setSelectedWeight(w)}
+                       key={m}
+                       onClick={() => setQuantity(m)}
                        className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors border ${
-                         selectedWeight === w 
+                         quantity === m 
                          ? 'bg-primary text-white border-primary shadow-sm' 
                          : 'bg-white text-text-secondary border-gray-200 hover:border-gray-300 hover:text-text-primary'
                        }`}
                      >
-                       {w}
+                       {formatQuantity(product.unit, m)}
                      </button>
                    ))}
                  </div>
@@ -202,7 +203,7 @@ export default function ProductClientView({ product: initialProduct }: { product
            </div>
         </div>
 
-        <hr className="border-gray-100 mt-2" />
+        <hr className="border-gray-50 mt-2" />
 
         {/* Bottom Section: Reviews & Details */}
         <div className="lg:px-8 grid lg:grid-cols-[1fr_2fr] gap-8 lg:gap-16 pb-8 lg:pb-12">

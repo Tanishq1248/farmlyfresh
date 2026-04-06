@@ -23,7 +23,7 @@ export default function AddressesPage() {
   const [formData, setFormData] = useState<IndianAddress>({
     fullName: '',
     phone: '',
-    area: 'Baner',
+    area: 'Magarpatta City',
     buildingNumber: '',
     street: '',
     city: 'Pune',
@@ -59,7 +59,7 @@ export default function AddressesPage() {
     setFormData({
       fullName: '',
       phone: '',
-      area: 'Baner',
+      area: 'Magarpatta City',
       buildingNumber: '',
       street: '',
       city: 'Pune',

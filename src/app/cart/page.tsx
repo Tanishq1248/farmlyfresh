@@ -142,7 +142,7 @@ export default function CartPage() {
                     <div className="flex-1 flex flex-col justify-center gap-1.5 h-full py-1">
                       <div className="pr-8">
                         <h3 className="text-[15px] font-bold text-text-primary line-clamp-1 leading-tight">{item.name}</h3>
-                        <p className="text-[12px] font-semibold text-text-secondary mt-0.5">₹{item.price.toFixed(2)} / {item.category === 'Meat' ? 'KG' : 'Unit'}</p>
+                        <p className="text-[12px] font-semibold text-text-secondary mt-0.5">₹{item.price.toFixed(2)} / {item.unit || 'unit'}</p>
                       </div>
 
                       <div className="flex items-center justify-between w-full mt-1">
