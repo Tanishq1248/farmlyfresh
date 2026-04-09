@@ -74,7 +74,7 @@ export default function ProfilePage() {
           <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
             <User className="w-8 h-8 text-primary" />
           </div>
-          <h2 className="text-xl font-bold mb-2">Welcome to FarmFresh</h2>
+          <h2 className="text-xl font-bold mb-2">Welcome to ShreeNathAgro</h2>
           <p className="text-gray-500 mb-6 max-w-sm mx-auto">Sign in to manage your orders, saved addresses, and profile details.</p>
           <div className="flex justify-center gap-4">
             <button 

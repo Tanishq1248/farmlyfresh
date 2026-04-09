@@ -86,7 +86,7 @@ export default function ProductClientView({ product: initialProduct }: { product
       {/* Top Header Mockup based on image */}
       <header className="w-full bg-white border-b border-gray-100 flex items-center justify-between px-4 sm:px-8 py-4 sticky top-0 z-40 shadow-sm max-w-7xl">
         <div className="flex items-center gap-4 sm:gap-6">
-          <Link href="/" className="text-xl sm:text-2xl font-black text-primary tracking-tight">Farm Fresh</Link>
+          <Link href="/" className="text-xl sm:text-2xl font-black text-primary tracking-tight">ShreeNathAgro</Link>
           <div className="hidden xl:flex items-center bg-gray-50 rounded-full px-4 py-2 border border-gray-200 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 transition-all w-96">
              <div className="flex items-center gap-2 pr-4 border-r border-gray-200">
                <span className="text-sm font-medium text-text-primary whitespace-nowrap">All Categories</span>

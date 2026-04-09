@@ -97,7 +97,7 @@ export default function AppSettingsPage() {
               </button>
             </div>
             
-            <p className="text-xs text-center text-text-secondary font-medium tracking-wide pt-4 opacity-60">FarmFresh Grocery App — Version 2.0.4</p>
+            <p className="text-xs text-center text-text-secondary font-medium tracking-wide pt-4 opacity-60">ShreeNathAgro App — Version 2.0.4</p>
           </div>
 
         </div>

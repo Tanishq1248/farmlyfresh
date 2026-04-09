@@ -25,7 +25,7 @@ export const Sidebar = () => {
         <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center -rotate-6 shadow-sm">
           <ShoppingBag className="text-primary stroke-[2.5px] rotate-6" size={24} />
         </div>
-        <span className="text-xl font-bold tracking-tight text-text-primary">FarmFresh</span>
+        <span className="text-xl font-bold tracking-tight text-text-primary">ShreeNathAgro</span>
       </div>
       
       <nav className="flex-1 space-y-2">
