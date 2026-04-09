@@ -10,7 +10,8 @@ import {
   HelpCircle,
   LogOut,
   Menu,
-  X
+  X,
+  Tag
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -28,6 +29,7 @@ export function AdminSidebar() {
     { name: "Dashboard", icon: LayoutDashboard, href: "/admin/dashboard" },
     { name: "Orders", icon: ShoppingCart, href: "/admin" },
     { name: "Inventory", icon: Package, href: "/admin/inventory" },
+    { name: "Offers", icon: Tag, href: "/admin/offers" },
     { name: "Reports & Analytics", icon: BarChart2, href: "/admin/reports" },
   ];
 

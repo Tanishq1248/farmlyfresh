@@ -14,6 +14,14 @@ export default function ProductClientView({ product: initialProduct }: { product
   const products = useStore((state) => state.products);
   const product = products.find(p => p.id === initialProduct.id) || initialProduct;
   
+  const originalPrice = product.originalPrice && product.originalPrice > product.price 
+    ? product.originalPrice 
+    : product.price;
+
+  const discountPercent = originalPrice > product.price 
+    ? Math.round(((originalPrice - product.price) / originalPrice) * 100) 
+    : 0;
+  
   const isFavorite = useStore(state => state.favorites.includes(product.id));
   const toggleFavorite = useStore(state => state.toggleFavorite);
 
@@ -110,13 +118,13 @@ export default function ProductClientView({ product: initialProduct }: { product
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 lg:px-8 mt-4">
            {/* Left: Images */}
            <div className="flex flex-col gap-4">
-              <div className="aspect-square w-full bg-gray-50 rounded-2xl border-2 border-gray-100 flex items-center justify-center relative overflow-hidden p-4 sm:p-8">
-                 <Image src={product.imageUrl} alt={product.name} fill className="object-contain scale-90" priority />
+              <div className="aspect-square w-full max-w-[400px] mx-auto bg-gray-50/50 rounded-3xl border border-gray-100 flex items-center justify-center relative overflow-hidden p-6 sm:p-10 shadow-sm transition-transform hover:scale-[1.02] duration-300">
+                 <Image src={product.imageUrl} alt={product.name} fill className="object-contain p-4 drop-shadow-xl" priority sizes="(max-width: 768px) 100vw, 400px" />
               </div>
-              <div className="flex gap-4">
+              <div className="flex gap-4 justify-center">
                 {thumbnails.map((img, i) => (
-                  <button key={i} className={`aspect-square w-24 bg-gray-50 rounded-xl flex items-center justify-center relative overflow-hidden border-2 transition-all ${i === 0 ? 'border-primary' : 'border-gray-100 hover:border-gray-300'}`}>
-                    <Image src={img} alt={`Thumbnail ${i}`} fill className="object-contain scale-75" />
+                  <button key={i} className={`aspect-square w-20 sm:w-24 bg-gray-50 rounded-2xl flex items-center justify-center relative overflow-hidden border-2 transition-all ${i === 0 ? 'border-primary ring-2 ring-primary/20 shadow-sm' : 'border-gray-100 hover:border-gray-300 hover:shadow-sm'}`}>
+                    <Image src={img} alt={`Thumbnail ${i}`} fill className="object-contain p-2 hover:scale-110 transition-transform duration-300" sizes="96px" />
                   </button>
                 ))}
               </div>
@@ -142,8 +150,12 @@ export default function ProductClientView({ product: initialProduct }: { product
 
               <div className="flex items-center gap-4">
                  <span className="text-2xl font-bold text-text-primary">₹{(product.price * quantity).toFixed(2)}</span>
-                 <span className="text-xl font-semibold text-text-secondary line-through opacity-60">₹{(product.price * 1.25 * quantity).toFixed(2)}</span>
-                 <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded">19% OFF</span>
+                 {discountPercent > 0 && (
+                   <>
+                     <span className="text-xl font-semibold text-text-secondary line-through opacity-60">₹{(originalPrice * quantity).toFixed(2)}</span>
+                     <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded">{discountPercent}% OFF</span>
+                   </>
+                 )}
               </div>
 
              

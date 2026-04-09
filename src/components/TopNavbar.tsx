@@ -70,10 +70,7 @@ export const TopNavbar = () => {
             </button>
           )}
 
-          <button className="relative p-2.5 rounded-2xl bg-gray-50 text-text-secondary hover:bg-gray-100 hover:text-text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">
-            <Bell size={22} strokeWidth={2}/>
-            <span className="absolute top-2 right-2.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
-          </button>
+         
           
            <Link href="/cart" className="relative p-2.5 rounded-2xl bg-gray-50 text-text-secondary hover:bg-gray-100 hover:text-text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">
             <ShoppingCart size={22} strokeWidth={2}/>

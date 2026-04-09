@@ -6,7 +6,9 @@ import {
   Package,
   Plus,
   Image as ImageIcon,
-  Trash2
+  Trash2,
+  Sparkles,
+  Edit2
 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -34,6 +36,62 @@ export default function InventoryDashboard() {
     name: "", category: "Fruits", price: "", description: "", stock_quantity: "0", unit: "kg"
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
+
+  const openAddModal = () => {
+    setEditingProductId(null);
+    setFormData({ name: "", category: "Fruits", price: "", description: "", stock_quantity: "0", unit: "kg" });
+    setImageFile(null);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (product: ProductItem) => {
+    setEditingProductId(product.id);
+    setFormData({
+      name: product.name,
+      category: product.category,
+      price: product.price.toString(),
+      description: product.description || "",
+      stock_quantity: product.stock_quantity.toString(),
+      unit: product.unit || "kg"
+    });
+    setImageFile(null);
+    setIsModalOpen(true);
+  };
+
+  const generateDescription = async (name: string, force = false) => {
+    if (!name.trim()) return;
+    if (!force && formData.description.trim()) return; // Don't override if already has text
+    
+    setIsGeneratingDesc(true);
+    try {
+      const response = await fetch('/api/generate-description', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productName: name }),
+      });
+      
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.indexOf("application/json") !== -1) {
+        const data = await response.json();
+        if (data.description) {
+          setFormData(prev => ({ ...prev, description: data.description }));
+        } else if (data.error) {
+          alert("AI Error: " + data.error);
+        }
+      } else {
+        const text = await response.text();
+        console.error("API returned non-JSON:", text);
+        alert("Failed to reach AI api. Check console.");
+      }
+    } catch (error: any) {
+      console.error('Failed to generate description', error);
+      alert('Error fetching AI description: ' + error.message);
+    } finally {
+      setIsGeneratingDesc(false);
+    }
+  };
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
@@ -55,14 +113,12 @@ export default function InventoryDashboard() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    let imageUrl = '/placeholder.png';
+    let imageUrl: string | undefined = undefined;
 
     if (imageFile) {
       const fileExt = imageFile.name?.split('.').pop() || 'png';
       const fileName = `${Math.random()}.${fileExt}`;
       
-      // Attempt to automatically create the bucket in case it doesn't exist yet
-      // Note: This often fails due to RLS, so we ignore errors here and rely on the upload error if the bucket is truly missing.
       await supabase.storage.createBucket('products', { public: true });
 
       const { data: uploadData, error: uploadError } = await supabase.storage.from('products').upload(fileName, imageFile, {
@@ -79,20 +135,38 @@ export default function InventoryDashboard() {
         const { data: { publicUrl } } = supabase.storage.from('products').getPublicUrl(fileName);
         imageUrl = publicUrl;
       }
-    }
+    } 
 
-    const { error } = await supabase.from('products').insert([{
+    const productPayload: any = {
       name: formData.name,
       category: formData.category,
       price: parseFloat(formData.price),
       description: formData.description,
-      image_url: imageUrl,
       stock_quantity: parseInt(formData.stock_quantity),
       unit: formData.unit
-    }]);
+    };
+
+    if (imageUrl) {
+      productPayload.image_url = imageUrl;
+    } else if (!editingProductId) {
+      productPayload.image_url = '/placeholder.png'; // default image for new product only
+    }
+
+    let error;
+
+    if (editingProductId) {
+      // Update existing
+      const res = await supabase.from('products').update(productPayload).eq('id', editingProductId);
+      error = res.error;
+    } else {
+      // Insert new
+      const res = await supabase.from('products').insert([productPayload]);
+      error = res.error;
+    }
 
     if (!error) {
       setIsModalOpen(false);
+      setEditingProductId(null);
       setFormData({ name: "", category: "Fruits", price: "", description: "", stock_quantity: "0", unit: "kg" });
       setImageFile(null);
       fetchProducts();
@@ -154,7 +228,7 @@ export default function InventoryDashboard() {
         <div className="p-6 pb-4 border-b border-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h2 className="text-lg font-bold text-gray-900">Products Reference</h2>
           <button 
-            onClick={() => setIsModalOpen(true)}
+            onClick={openAddModal}
             className="flex items-center gap-1.5 px-4 py-2 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark transition-colors shadow-sm active:scale-95"
           >
             <Plus size={16} strokeWidth={2.5}/> Add Product
@@ -203,9 +277,14 @@ export default function InventoryDashboard() {
                            <td className="px-6 py-4 font-bold text-gray-900">${row.price.toFixed(2)} <span className="text-gray-500 font-medium text-xs">/ {row.unit || 'unit'}</span></td>
                          <td className="px-6 py-4"><span className={`font-bold ${row.stock_quantity > 0 ? "text-emerald-600" : "text-red-500"}`}>{row.stock_quantity} Units</span></td>
                          <td className="px-6 py-4 text-right">
-                           <button title="Delete product" onClick={() => deleteProduct(row.id)} className="p-1.5 text-red-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors ring-1 ring-transparent hover:ring-red-200 active:scale-95">
-                              <Trash2 size={18} />
-                           </button>
+                           <div className="flex items-center justify-end gap-2">
+                             <button title="Edit product" onClick={() => openEditModal(row)} className="p-1.5 text-blue-500 hover:bg-blue-50 hover:text-blue-700 rounded-lg transition-colors ring-1 ring-transparent hover:ring-blue-200 active:scale-95">
+                                <Edit2 size={18} />
+                             </button>
+                             <button title="Delete product" onClick={() => deleteProduct(row.id)} className="p-1.5 text-red-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors ring-1 ring-transparent hover:ring-red-200 active:scale-95">
+                                <Trash2 size={18} />
+                             </button>
+                           </div>
                          </td>
                       </tr>
                    )})}
@@ -220,7 +299,7 @@ export default function InventoryDashboard() {
           <div className="bg-white rounded-4xl w-full max-w-lg shadow-xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-200">
              <div className="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white/90 backdrop-blur-xl z-10">
                <div>
-                 <h3 className="text-lg font-bold text-gray-900">Add New Product</h3>
+                 <h3 className="text-lg font-bold text-gray-900">{editingProductId ? "Edit Product" : "Add New Product"}</h3>
                  <p className="text-xs text-gray-500 font-medium">Synced with Supabase Inventory</p>
                </div>
                <button onClick={() => setIsModalOpen(false)} className="p-2 bg-gray-50 text-gray-500 hover:text-gray-900 rounded-full font-bold active:scale-95 transition-all">✕</button>
@@ -229,10 +308,18 @@ export default function InventoryDashboard() {
              <form className="p-6 space-y-4" onSubmit={handleSubmit}>
                <div>
                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Product Name</label>
-                 <input required type="text" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} placeholder="e.g. Organic Apples" className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 transition-colors" />
+                 <input 
+                   required 
+                   type="text" 
+                   value={formData.name} 
+                   onChange={(e) => setFormData({...formData, name: e.target.value})} 
+                   onBlur={(e) => generateDescription(e.target.value)}
+                   placeholder="e.g. Organic Apples" 
+                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 transition-colors" 
+                 />
                </div>
 
-<div className="grid grid-cols-3 gap-4">
+<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                    <div>
                      <label htmlFor="category" className="block text-sm font-semibold text-gray-700 mb-1.5">Category</label>
                      <select id="category" value={formData.category} onChange={(e) => setFormData({...formData, category: e.target.value})} className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 text-gray-700">
@@ -244,31 +331,47 @@ export default function InventoryDashboard() {
                      </select>
                    </div>
                    <div>
-                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Price ($)</label>
-                     <input required type="number" step="0.01" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} placeholder="0.00" className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 transition-colors" />
+                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Price (₹)</label>
+                     <input required type="number" step="0.01" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} placeholder="Sale Price (e.g. 40)" className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 transition-colors" />
                    </div>
                    <div>
-                     <label htmlFor="unit" className="block text-sm font-semibold text-gray-700 mb-1.5">Unit (e.g. kg, 50 gm, bunch)</label>
+                     <label htmlFor="unit" className="block text-sm font-semibold text-gray-700 mb-1.5">Unit (e.g. kg, 50 gm)</label>
                      <input 
                        id="unit" 
                        type="text" 
                        required 
                        value={formData.unit} 
                        onChange={(e) => setFormData({...formData, unit: e.target.value})} 
-                       placeholder="e.g. 50 gm, bunch, dozen" 
+                       placeholder="e.g. 50 gm" 
                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 transition-colors" 
                      />
                  </div>
                </div>
 
                <div>
-                 <label className="block text-sm font-semibold text-gray-700 mb-1.5">Description</label>
+                 <div className="flex items-center justify-between mb-1.5">
+                   <label className="block text-sm font-semibold text-gray-700">Description</label>
+                   {isGeneratingDesc && (
+                     <div className="flex items-center gap-1.5 text-xs text-primary font-bold animate-pulse">
+                       <Sparkles size={14} /> AI Writing...
+                     </div>
+                   )}
+                   {!isGeneratingDesc && !formData.description && formData.name && (
+                     <button
+                       type="button"
+                       onClick={() => generateDescription(formData.name, true)}
+                       className="flex items-center gap-1 text-xs text-primary bg-primary/10 hover:bg-primary/20 px-2 py-1 rounded-md font-semibold transition-colors"
+                     >
+                       <Sparkles size={12} /> Auto-Write
+                     </button>
+                   )}
+                 </div>
                  <textarea required rows={3} value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} placeholder="Describe the product..." className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 transition-colors resize-none" />
                </div>
 
                <div className="grid grid-cols-2 gap-4">
                  <div className="col-span-2">
-                   <label className="block text-sm font-semibold text-gray-700 mb-1.5">Product Image</label>
+                   <label className="block text-sm font-semibold text-gray-700 mb-1.5">Product Image (optional when editing)</label>
                    <div className="relative flex items-center w-full">
                      <ImageIcon size={16} className="absolute left-3 text-gray-400" />
                      <input 
@@ -292,7 +395,9 @@ export default function InventoryDashboard() {
 
                <div className="pt-4 border-t border-gray-100 flex gap-3">
                  <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-3 bg-gray-50 text-gray-700 font-bold text-sm rounded-xl hover:bg-gray-100 transition-colors active:scale-95">Cancel</button>
-                 <button type="submit" className="flex-1 py-3 bg-primary text-white font-bold text-sm rounded-xl shadow-sm hover:bg-primary-dark transition-colors active:scale-95">Save Product</button>
+                 <button type="submit" className="flex-1 py-3 bg-primary text-white font-bold text-sm rounded-xl shadow-sm hover:bg-primary-dark transition-colors active:scale-95">
+                   {editingProductId ? "Update Product" : "Save Product"}
+                 </button>
                </div>
              </form>
           </div>

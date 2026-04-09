@@ -47,9 +47,30 @@ export default function AddressesPage() {
         .order('created_at', { ascending: false })
       
       if (error) throw error
-      setAddresses(data || [])
+      
+      if (data) {
+        const mappedData: IndianAddress[] = data.map((d: any) => ({
+          id: d.id,
+          fullName: d.full_name,
+          phone: d.phone,
+          area: d.area,
+          buildingNumber: d.building_number,
+          street: d.street,
+          city: d.city,
+          state: d.state,
+          postalCode: d.postal_code,
+          isDefault: d.is_default
+        }))
+        setAddresses(mappedData)
+      } else {
+        setAddresses([])
+      }
     } catch (err) {
-      console.error('Error fetching addresses:', err)
+      if (err instanceof Error) {
+        console.error('Error fetching addresses:', err.message);
+      } else {
+        console.error('Error fetching addresses:', err);
+      }
     } finally {
       setLoading(false)
     }
@@ -80,22 +101,37 @@ export default function AddressesPage() {
 
     setIsSaving(true)
     try {
+      const dbData = {
+        full_name: formData.fullName,
+        phone: formData.phone,
+        area: formData.area,
+        building_number: formData.buildingNumber,
+        street: formData.street,
+        city: formData.city,
+        state: formData.state,
+        postal_code: formData.postalCode
+      }
+
       if (editingId) {
         // Update existing address
         const { error } = await supabase
           .from('addresses')
-          .update(formData)
+          .update(dbData)
           .eq('id', editingId)
           .eq('user_id', user?.id)
         
         if (error) throw error
       } else {
         // Create new address
+        // Make default if it's the first address
+        const isDefault = addresses.length === 0;
+        
         const { error } = await supabase
           .from('addresses')
           .insert([{
             user_id: user?.id,
-            ...formData
+            ...dbData,
+            is_default: isDefault
           }])
         
         if (error) throw error

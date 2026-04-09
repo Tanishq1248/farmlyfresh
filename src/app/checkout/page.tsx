@@ -60,8 +60,9 @@ export default function CheckoutPage() {
   const currentStep = 4
 
   const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0)
-  const deliveryFee = 10.00
-  const total = subtotal + deliveryFee
+  const deliveryFee = items.length > 0 ? 20.00 : 0
+  const discount = items.length > 0 ? 20.00 : 0
+  const total = subtotal + deliveryFee - discount
 
   const handlePlaceOrder = async () => {
     if (!user) {
@@ -384,6 +385,7 @@ export default function CheckoutPage() {
               <div className="space-y-3 text-sm">
                  <div className="flex justify-between items-center text-text-secondary"><span className="font-medium">Subtotal:</span><span className="font-bold text-[#EAB308]">₹{subtotal.toFixed(2)}</span></div>
                  <div className="flex justify-between items-center text-text-secondary"><span className="font-medium">Delivery:</span><span className="font-bold text-[#EAB308]">₹{deliveryFee.toFixed(2)}</span></div>
+                 <div className="flex justify-between items-center text-text-secondary"><span className="font-medium">Discount:</span><span className="font-bold text-emerald-500">-₹{discount.toFixed(2)}</span></div>
                  <hr className="border-gray-100" />
                  <div className="flex justify-between items-center"><span className="font-bold">Total:</span><span className="font-black text-xl text-[#22C55E]">₹{total.toFixed(2)}</span></div>
               </div>

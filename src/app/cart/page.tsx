@@ -177,12 +177,12 @@ export default function CartPage() {
               <h2 className="font-bold text-text-primary text-lg mb-6">Order Summary</h2>
 
               {/* Promo Code */}
-              <div className="flex items-center gap-2 bg-gray-50/50 border border-gray-100 p-1.5 pl-5 rounded-2xl mb-8 transition-colors focus-within:border-primary/30 focus-within:bg-white">
+              {/* <div className="flex items-center gap-2 bg-gray-50/50 border border-gray-100 p-1.5 pl-5 rounded-2xl mb-8 transition-colors focus-within:border-primary/30 focus-within:bg-white">
                 <input type="text" placeholder="Promo Code" className="flex-1 bg-transparent border-none focus:outline-none text-[14px] placeholder:text-gray-400 font-bold text-text-primary" />
                 <button className="bg-text-primary text-white font-bold text-[12px] px-5 py-2.5 rounded-xl transition-all shadow-sm active:scale-95 hover:bg-black">
                   Apply
                 </button>
-              </div>
+              </div> */}
 
               {/* Price Details */}
               <div className="space-y-4 mb-6">

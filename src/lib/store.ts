@@ -5,6 +5,7 @@ export interface Product {
   name: string;
   category: string;
   price: number;
+  originalPrice?: number;
   imageUrl: string;
   description: string;
   inStock: boolean;

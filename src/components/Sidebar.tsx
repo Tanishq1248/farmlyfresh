@@ -69,11 +69,7 @@ export const Sidebar = () => {
           </div>
         )}
 
-        <div className="px-4 py-4 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary-dark">
-          <p className="text-sm font-bold mb-1">Go Premium</p>
-          <p className="text-xs opacity-80 mb-3 leading-relaxed font-medium">Free delivery on all organic goods.</p>
-          <button className="text-xs bg-white text-primary font-bold px-3 py-1.5 rounded-lg shadow-sm w-fit transition-transform hover:scale-105 active:scale-95">Upgrade</button>
-        </div>
+       
       </div>
     </aside>
   )
