@@ -9,6 +9,7 @@ import {
   Star,
   Eye,
 } from "lucide-react";
+import Image from "next/image";
 
 export default function ReportsDashboard() {
   const feedbacks = [
@@ -37,7 +38,7 @@ export default function ReportsDashboard() {
             <input type="text" placeholder="Search feedbacks..." className="pl-9 pr-4 py-2 text-sm w-64 bg-white border border-gray-100 rounded-full focus:outline-none shadow-sm" />
           </div>
           <button className="p-2 bg-white rounded-full text-gray-500 hover:text-gray-900 shadow-sm border border-gray-100"><Bell size={18} /></button>
-          <img src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" alt="Admin" className="w-9 h-9 rounded-full ml-2 border-2 border-white shadow-sm" />
+          <Image src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" alt="Admin" width={36} height={36} className="w-9 h-9 rounded-full ml-2 border-2 border-white shadow-sm" unoptimized />
         </div>
       </header>
 

@@ -18,6 +18,8 @@ export const AuthDialog = () => {
   const [password, setPassword] = useState('')
   const [username, setUsername] = useState('')
   const [phone, setPhone] = useState('')
+  const [token, setToken] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
   const [usePhone, setUsePhone] = useState(false) // Toggle between Email and Phone
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -43,6 +45,8 @@ export const AuthDialog = () => {
       setPassword('')
       setUsername('')
       setPhone('')
+      setToken('')
+      setOtpSent(false)
     }
   }, [isOpen, authMode])
 
@@ -87,11 +91,24 @@ export const AuthDialog = () => {
     setError(null)
     
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        phone,
-      })
-      if (error) throw error
-      setError("An OTP has been sent to your phone! (Note: Ensure Supabase SMS provider is configured)")
+      if (!otpSent) {
+        const { error } = await supabase.auth.signInWithOtp({
+          phone,
+        })
+        if (error) throw error
+        setOtpSent(true)
+        setError("An OTP has been sent to your phone! (Note: Ensure Supabase SMS provider is configured)")
+      } else {
+        const { error, data } = await supabase.auth.verifyOtp({
+          phone,
+          token,
+          type: 'sms',
+        })
+        if (error) throw error
+        if (data.session) {
+          closeDialog()
+        }
+      }
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message)
@@ -243,20 +260,40 @@ export const AuthDialog = () => {
                </>
             ) : (
                /* Phone Path */
-               <div className="space-y-1">
-                  <label className="text-xs font-bold text-text-secondary uppercase tracking-wider pl-1">Phone Number</label>
-                  <div className="relative">
-                    <Phone size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input
-                      type="tel"
-                      required
-                      placeholder="+1 (555) 000-0000"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="w-full bg-gray-50 border border-gray-100 text-text-primary text-sm font-semibold rounded-2xl py-3.5 pl-11 pr-4 outline-none focus:bg-white focus:border-primary/30 focus:ring-4 focus:ring-primary/10 transition-all"
-                    />
-                  </div>
-                  <p className="text-[10px] text-text-secondary pl-1 mt-1 font-medium">We&apos;ll send you a one-time OTP login code.</p>
+               <div className="space-y-4">
+                 <div className="space-y-1">
+                    <label className="text-xs font-bold text-text-secondary uppercase tracking-wider pl-1">Phone Number</label>
+                    <div className="relative">
+                      <Phone size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                      <input
+                        type="tel"
+                        required
+                        disabled={otpSent}
+                        placeholder="+1 (555) 000-0000"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        className="w-full bg-gray-50 border border-gray-100 text-text-primary text-sm font-semibold rounded-2xl py-3.5 pl-11 pr-4 outline-none focus:bg-white focus:border-primary/30 focus:ring-4 focus:ring-primary/10 transition-all disabled:opacity-50"
+                      />
+                    </div>
+                    {!otpSent && <p className="text-[10px] text-text-secondary pl-1 mt-1 font-medium">We&apos;ll send you a one-time OTP login code.</p>}
+                 </div>
+
+                 {otpSent && (
+                   <div className="space-y-1">
+                     <label className="text-xs font-bold text-text-secondary uppercase tracking-wider pl-1">OTP Token</label>
+                     <div className="relative">
+                       <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                       <input
+                         type="text"
+                         required
+                         placeholder="123456"
+                         value={token}
+                         onChange={(e) => setToken(e.target.value)}
+                         className="w-full bg-gray-50 border border-gray-100 text-text-primary text-sm font-semibold rounded-2xl py-3.5 pl-11 pr-4 outline-none focus:bg-white focus:border-primary/30 focus:ring-4 focus:ring-primary/10 transition-all"
+                       />
+                     </div>
+                   </div>
+                 )}
                </div>
             )}
 
@@ -265,7 +302,7 @@ export const AuthDialog = () => {
                disabled={loading}
                className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-2xl transition-all shadow-sm active:scale-[0.98] mt-6 disabled:opacity-70 disabled:active:scale-100"
             >
-               {loading ? 'Processing...' : (usePhone ? 'Send Login Code' : (authMode === 'signin' ? 'Sign In' : (authMode === 'signup' ? 'Create Account' : 'Send Reset Link')))}
+               {loading ? 'Processing...' : (usePhone ? (otpSent ? 'Verify OTP' : 'Send Login Code') : (authMode === 'signin' ? 'Sign In' : (authMode === 'signup' ? 'Create Account' : 'Send Reset Link')))}
             </button>
           </form>
 

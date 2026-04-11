@@ -16,6 +16,7 @@ import {
   Phone,
   User
 } from "lucide-react";
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { IndianAddress, formatIndianAddress } from "@/types/address";
@@ -138,10 +139,13 @@ export default function AdminOrders() {
              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
           </button>
           <div className="flex items-center gap-3 pl-2 border-l border-gray-200">
-            <img
+            <Image
               src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff"
               alt="Admin"
+              width={36}
+              height={36}
               className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm"
+              unoptimized
             />
           </div>
         </div>

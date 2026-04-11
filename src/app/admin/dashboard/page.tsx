@@ -11,6 +11,7 @@ import {
   ArrowDownRight,
   MoreHorizontal
 } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -130,7 +131,7 @@ export default function DashboardOverview() {
           </div>
           <button className="p-2 bg-white rounded-full text-gray-500 hover:text-gray-900 shadow-sm border border-gray-100 relative"><Bell size={18} /><span className="absolute top-1.5 right-2 w-1.5 h-1.5 bg-red-500 rounded-full" /></button>
           <div className="flex items-center gap-3 pl-2 border-l border-gray-200">
-            <img src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" alt="Admin" className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm" />
+            <Image src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" alt="Admin" width={36} height={36} className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm" unoptimized />
           </div>
         </div>
       </header>
@@ -178,7 +179,7 @@ export default function DashboardOverview() {
              
              {/* Fake bar chart bars */}
              {chartBars.map((h, i) => (
-                <div key={i} className="w-full max-w-[50px] bg-primary/10 rounded-t-lg relative group z-10 flex items-end justify-center hover:bg-primary/20 transition-all cursor-pointer h-full">
+                <div key={i} className="w-full max-w-12.5 bg-primary/10 rounded-t-lg relative group z-10 flex items-end justify-center hover:bg-primary/20 transition-all cursor-pointer h-full">
                    <div 
                      className="w-full bg-primary rounded-t-lg transition-all duration-500 ease-out flex items-end justify-center pb-2" 
                      style={{height: `${h}%`}}
@@ -192,13 +193,13 @@ export default function DashboardOverview() {
            </div>
            {/* Chart Labels */}
            <div className="flex items-center justify-between gap-2 lg:gap-4 mt-3 px-2 lg:px-5 text-[11px] uppercase tracking-wider font-bold text-gray-400">
-              <span className="text-center w-full max-w-[50px]">Mon</span>
+              <span className="text-center w-full max-w-12.5">Mon</span>
               <span className="text-center w-full max-w-[50px]">Tue</span>
               <span className="text-center w-full max-w-[50px]">Wed</span>
               <span className="text-center w-full max-w-[50px]">Thu</span>
               <span className="text-center w-full max-w-[50px]">Fri</span>
               <span className="text-center w-full max-w-[50px]">Sat</span>
-              <span className="text-center w-full max-w-[50px]">Sun</span>
+              <span className="text-center w-full max-w-12.5">Sun</span>
            </div>
         </div>
 
@@ -216,7 +217,9 @@ export default function DashboardOverview() {
                 <div className="text-center text-gray-500 py-8 text-sm">No products found</div>
               ) : topProducts.map((p, i) => (
                 <div key={p.id || i} className="flex items-center gap-3 group cursor-pointer p-2 -m-2 rounded-xl hover:bg-gray-50 transition-colors">
-                   <img src={p.img} alt={p.name} className="w-12 h-12 rounded-xl object-cover border border-gray-100 shadow-sm" />
+                   <div className="relative w-12 h-12">
+                     <Image src={p.img || '/placeholder.png'} alt={p.name || 'Product'} fill className="rounded-xl object-cover border border-gray-100 shadow-sm" sizes="48px" />
+                   </div>
                    <div className="flex-1">
                       <h4 className="font-bold text-gray-900 text-sm group-hover:text-primary transition-colors">{p.name}</h4>
                       <p className="text-[11px] text-gray-500 font-semibold mt-0.5">{p.sales} sales</p>

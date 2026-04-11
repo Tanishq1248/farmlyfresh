@@ -11,7 +11,7 @@ import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 
 export default function Home() {
-  const categories = ["All", "Fruits", "Vegetables"] 
+  const categories = ["All", "Fruits", "Vegetables"]
   const products = useStore((state: CartState) => state.products)
   const setProducts = useStore((state: CartState) => state.setProducts)
   const supabase = createClient()
@@ -69,10 +69,10 @@ export default function Home() {
     <>
       <RestockNotification />
       <TopNavbar />
-      
+
       <div className="px-4 py-6 lg:px-8 space-y-8 max-w-7xl mx-auto">
         <div className="hidden lg:block w-full max-w-xl">
-           <SearchBar />
+          <SearchBar />
         </div>
 
         <section className="relative w-full overflow-hidden rounded-4xl">
@@ -83,15 +83,15 @@ export default function Home() {
                 {offers?.length > 0 ? offers.map((offer) => (
                   <div key={offer.id} className={`${offer.background_color || 'bg-primary/20'} rounded-4xl p-6 lg:p-10 flex flex-col justify-center relative overflow-hidden shadow-sm w-[85vw] max-w-sm lg:max-w-xl shrink-0 group`}>
                     <div className="relative z-10">
-                       <span className={`inline-block px-3 py-1 bg-white ${offer.text_color || 'text-primary'} text-[10px] font-bold tracking-wider uppercase rounded-full mb-4 shadow-sm backdrop-blur-sm bg-white/90`}>{offer.tag}</span>
-                       <h2 
-                          className="text-2xl md:text-3xl lg:text-4xl font-black text-text-primary mb-2 -tracking-wide leading-tight group-hover:scale-[1.02] origin-left transition-transform duration-300"
-                          dangerouslySetInnerHTML={{ __html: offer.title }}
-                       />
-                       <p className="text-text-secondary text-sm md:text-base font-medium mb-6 opacity-90">{offer.subtitle}</p>
-                       <button className={`bg-white ${offer.text_color || 'text-primary'} font-bold py-3 px-6 rounded-2xl hover:opacity-90 transition-all active:scale-95 shadow-soft border border-black/5`}>
-                         {offer.button_text}
-                       </button>
+                      <span className={`inline-block px-3 py-1 bg-white ${offer.text_color || 'text-primary'} text-[10px] font-bold tracking-wider uppercase rounded-full mb-4 shadow-sm backdrop-blur-sm bg-white/90`}>{offer.tag}</span>
+                      <h2
+                        className="text-2xl md:text-3xl lg:text-4xl font-black text-text-primary mb-2 -tracking-wide leading-tight group-hover:scale-[1.02] origin-left transition-transform duration-300"
+                        dangerouslySetInnerHTML={{ __html: offer.title }}
+                      />
+                      <p className="text-text-secondary text-sm md:text-base font-medium mb-6 opacity-90">{offer.subtitle}</p>
+                      <button className={`bg-white ${offer.text_color || 'text-primary'} font-bold py-3 px-6 rounded-2xl hover:opacity-90 transition-all active:scale-95 shadow-soft border border-black/5`}>
+                        {offer.button_text}
+                      </button>
                     </div>
                     <div className="absolute right-0 bottom-0 w-48 h-48 bg-black/5 rounded-full blur-3xl translate-x-1/4 translate-y-1/4 z-0 group-hover:scale-150 transition-transform duration-1000" />
                   </div>
@@ -107,9 +107,9 @@ export default function Home() {
 
         <section>
           <div className="flex items-center justify-between mb-4">
-             <h3 className="text-xl font-bold text-text-primary tracking-tight">Categories</h3>
-             
-             {/* <button className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors"></button> */}
+            <h3 className="text-xl font-bold text-text-primary tracking-tight">Categories</h3>
+
+            {/* <button className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors"></button> */}
           </div>
           <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4 lg:mx-0 lg:px-0">
             {categories.map((c) => (
@@ -119,17 +119,17 @@ export default function Home() {
         </section>
 
         <section>
-           <div className="flex items-center justify-between mb-4">
-             <h3 className="text-xl font-bold text-text-primary tracking-tight">
-               {activeCategory === "All" ? "Trending Items" : `${activeCategory}`}
-             </h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-text-primary tracking-tight">
+              {activeCategory === "All" ? "Trending Items" : `${activeCategory}`}
+            </h3>
           </div>
           <ProductGrid>
             {products
               .filter(p => activeCategory === "All" || p.category === activeCategory)
               .map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+                <ProductCard key={p.id} product={p} />
+              ))}
           </ProductGrid>
         </section>
       </div>
