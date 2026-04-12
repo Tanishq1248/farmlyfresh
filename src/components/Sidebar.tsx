@@ -1,15 +1,24 @@
 "use client"
 
-import { Home, Search, Heart, User, Settings, ShoppingBag } from 'lucide-react'
+import { Home, Search, Heart, User, Settings, ShoppingBag, X } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/lib/store'
+import { useEffect } from 'react'
 
 export const Sidebar = () => {
   const pathname = usePathname()
   const user = useStore(state => state.user)
   const openAuthDialog = useStore(state => state.openAuthDialog)
+  const isSidebarOpen = useStore(state => state.isSidebarOpen)
+  const setIsSidebarOpen = useStore(state => state.setIsSidebarOpen)
+
+  // Close sidebar on navigation (mobile)
+  useEffect(() => {
+    setIsSidebarOpen(false)
+  }, [pathname, setIsSidebarOpen])
 
   const navItems = [
     { label: 'Home', icon: Home, href: '/' },
@@ -20,15 +29,36 @@ export const Sidebar = () => {
   ]
 
   return (
-    <aside className="hidden lg:flex flex-col w-64 h-screen fixed left-0 top-0 bg-white border-r border-gray-100 shadow-sm z-40 py-8 px-6">
-      <div className="flex items-center gap-3 px-2 mb-10">
-        <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center -rotate-6 shadow-sm">
-          <ShoppingBag className="text-primary stroke-[2.5px] rotate-6" size={24} />
-        </div>
-        <span className="text-xl font-bold tracking-tight text-text-primary">ShreeNathAgro</span>
-      </div>
+    <>
+      {/* Backdrop */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/40 z-40 transition-opacity backdrop-blur-sm"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
       
-      <nav className="flex-1 space-y-2">
+      {/* Sidebar Drawer */}
+      <aside className={cn(
+        "flex flex-col w-72 h-screen fixed top-0 left-0 bg-white shadow-2xl z-50 py-8 px-6 transition-transform duration-300 ease-in-out",
+        isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+      )}>
+        <div className="flex items-center justify-between mb-10 px-2">
+          <div className="flex items-center gap-3">
+            <div className="relative w-14 h-14 shrink-0 mix-blend-multiply">
+              <Image src="/logo.png" alt="ShreeNathAgro Logo" fill className="object-contain" sizes="56px" />
+            </div>
+            <span className="text-xl font-bold tracking-tight text-text-primary">Vedika vegetables</span>
+          </div>
+          <button 
+            onClick={() => setIsSidebarOpen(false)}
+            className="p-1.5 text-text-secondary hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <X size={20} className="stroke-2" />
+          </button>
+        </div>
+        
+        <nav className="flex-1 space-y-2">
         {navItems.map((item) => {
           const isActive = pathname === item.href
           return (
@@ -72,5 +102,6 @@ export const Sidebar = () => {
        
       </div>
     </aside>
+    </>
   )
 }

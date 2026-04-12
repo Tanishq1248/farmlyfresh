@@ -195,8 +195,11 @@ export default function AdminOrders() {
                       <span className="font-mono text-xs font-bold text-gray-900 bg-gray-100 px-2 py-1 rounded">#{order.id.split('-')[0].toUpperCase()}</span>
                     </td>
                     <td className="px-6 py-4">
-                       <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
+                       <div 
+                         className="flex items-center gap-3 cursor-pointer hover:bg-gray-50 p-2 -ml-2 rounded-lg transition-colors"
+                         onClick={() => setSelectedOrder(order)}
+                       >
+                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs shrink-0">
                              {order.profiles?.full_name?.charAt(0) || '?'}
                           </div>
                           <div>
@@ -361,6 +364,33 @@ export default function AdminOrders() {
                       })()}
                    </div>
                 </div>
+
+                {selectedOrder.items && selectedOrder.items.length > 0 && (
+                   <div>
+                      <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5"><Package size={14}/> Ordered Items</h4>
+                      <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-3 max-h-60 overflow-y-auto custom-scrollbar">
+                         {selectedOrder.items.map((item: any, idx: number) => (
+                            <div key={idx} className="flex justify-between items-center bg-white p-3 rounded-xl shadow-sm border border-gray-100/50">
+                               <div className="flex items-center gap-3">
+                                  <div className="w-12 h-12 bg-gray-50 rounded-xl overflow-hidden relative shadow-sm shrink-0 border border-gray-100">
+                                     <Image src={item.image || '/placeholder.png'} alt={item.name} fill className="object-cover" sizes="48px" />
+                                  </div>
+                                  <div>
+                                     <p className="font-bold text-gray-900 text-sm leading-tight">{item.name}</p>
+                                     <p className="text-xs font-semibold text-gray-500 mt-0.5">Qty: {item.quantity} {item.unit || ''}</p>
+                                  </div>
+                               </div>
+                               <div className="text-right pl-2">
+                                  <p className="font-bold text-gray-900 leading-tight">₹{item.price ? (item.price * (item.quantity || 1)).toFixed(2) : '0.00'}</p>
+                                  {item.price && item.quantity > 1 && (
+                                     <p className="text-[10px] font-semibold text-gray-400">₹{item.price}/{item.unit || 'unit'}</p>
+                                  )}
+                               </div>
+                            </div>
+                         ))}
+                      </div>
+                   </div>
+                )}
              </div>
 
              <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end">

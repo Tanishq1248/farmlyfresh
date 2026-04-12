@@ -1,8 +1,9 @@
 "use client"
 
 import { SearchBar } from './SearchBar'
-import { Bell, MapPin, ShoppingCart, LogIn } from 'lucide-react'
+import { Bell, MapPin, ShoppingCart, LogIn, ShoppingBag, Menu } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useStore } from '@/lib/store'
 
 export const TopNavbar = () => {
@@ -11,21 +12,34 @@ export const TopNavbar = () => {
   const user = useStore(state => state.user)
   const openAuthDialog = useStore(state => state.openAuthDialog)
   const userLocation = useStore(state => state.userLocation)
+  const setIsSidebarOpen = useStore(state => state.setIsSidebarOpen)
 
-  // Use up to 3 words
-  const locationString = userLocation || 'Kalepadal , Hadapsar'
-  const displayLocation = locationString.split(',').join(' ').split(' ').filter(Boolean).slice(0, 3).join(' ') || 'Kalepadal'
+  const displayLocation = userLocation || 'Kalepadal, Hadapsar'
 
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-gray-100 px-4 py-3 lg:px-8 lg:py-5 flex flex-col gap-4 shadow-[0_4px_24px_rgba(0,0,0,0.02)]">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary/20 rounded-2xl flex lg:hidden items-center justify-center shadow-sm">
-             <MapPin className="text-primary stroke-2" size={20} />
-          </div>
-          <div>
-            <p className="text-[11px] font-medium text-text-secondary uppercase tracking-wider mb-0.5">Delivery to</p>
-            <div className="flex items-center gap-1 cursor-pointer group" onClick={() => {
+    <header className="sticky top-0 z-40 bg-gradient-to-r from-primary/10 via-white/80 to-primary/5 backdrop-blur-md border-b border-white/20 px-4 py-3 lg:px-8 lg:py-5 flex flex-col gap-4 shadow-[0_4px_24px_rgba(0,0,0,0.02)]">
+      <div className="flex items-center justify-between relative">
+        {/* Left: Menu & Logo */}
+        <div className="flex items-center gap-2 sm:gap-3 relative z-10 w-auto">
+          <button 
+            onClick={() => setIsSidebarOpen(true)}
+            className="hidden lg:block p-2 -ml-2 rounded-xl text-text-secondary hover:bg-white/50 hover:text-primary transition-colors focus:outline-none"
+            aria-label="Open menu"
+          >
+            <Menu size={24} strokeWidth={2} />
+          </button>
+          <Link href="/" className="flex items-center gap-2 sm:gap-3">
+            <div className="relative w-14 h-14 sm:w-16 sm:h-16 shrink-0 flex mix-blend-multiply">
+              <Image src="/logo.png" alt="ShreeNathAgro Logo" fill className="object-contain" sizes="64px" />
+            </div>
+            <span className="text-xl font-bold tracking-tight text-text-primary hidden sm:block">Vedika vegetables</span>
+          </Link>
+        </div>
+
+        {/* Middle: Location Dropdown */}
+        <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center justify-center pointer-events-auto">
+          <p className="text-[11px] font-medium text-text-secondary uppercase tracking-wider mb-0.5">Delivery to</p>
+          <div className="flex items-center gap-1 cursor-pointer group" onClick={() => {
               if (typeof window !== 'undefined' && 'geolocation' in navigator) {
                 navigator.geolocation.getCurrentPosition(
                   async (pos) => {
@@ -34,9 +48,12 @@ export const TopNavbar = () => {
                       const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`);
                       const data = await res.json();
                       if (data && data.address) {
-                        const { suburb, city_district, city, town, village } = data.address;
-                        const parts = [suburb || city_district, city || town || village].filter(Boolean);
-                        useStore.getState().setUserLocation(parts.length > 0 ? parts.join(', ') : (data.display_name?.split(',')[0] || 'Unknown'));
+                        const { amenity, road, neighbourhood, suburb, city, town, village } = data.address;
+                        const precisePart = amenity || road || neighbourhood || suburb;
+                        const regionPart = city || town || village || data.address.city_district;
+                        const exactLocation = [precisePart, regionPart].filter(Boolean).join(', ');
+                        
+                        useStore.getState().setUserLocation(exactLocation || (data.display_name?.split(', ').slice(0,2).join(', ')) || 'Unknown Location');
                       }
                     } catch (e) {
                       console.error(e);
@@ -56,10 +73,10 @@ export const TopNavbar = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </div>
-          </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        {/* Right: Actions */}
+        <div className="flex items-center gap-3 relative z-10">
           {!user && (
             <button 
               onClick={() => openAuthDialog('signin')}

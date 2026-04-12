@@ -62,7 +62,7 @@ export default function RootLayout({
         <SpeedInsights/>
         <AuthDialog />
         <Sidebar />
-        <main className="lg:ml-64 min-h-[100dvh] pb-24 lg:pb-0">
+        <main className="min-h-[100dvh] pb-24 lg:pb-0">
           {children}
         </main>
         <BottomNavigation />

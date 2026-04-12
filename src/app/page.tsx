@@ -1,7 +1,6 @@
 'use client'
 
 import { TopNavbar } from "@/components/TopNavbar"
-import { CategoryChip } from "@/components/CategoryChip"
 import { ProductCard } from "@/components/ProductCard"
 import { ProductGrid } from "@/components/ProductGrid"
 import { useStore, CartState } from "@/lib/store"
@@ -9,35 +8,22 @@ import { SearchBar } from "@/components/SearchBar"
 import { RestockNotification } from "@/components/RestockNotification"
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react"
 
 export default function Home() {
-  const categories = ["All", "Fruits", "Vegetables"]
+  const categoriesList = [
+    { id: "ALL", name: "All", icon: "🧺" },
+    { id: "leafy", name: "Leafy Green", icon: "🥬" },
+    { id: "fruits", name: "Fruits", icon: "🍎" },
+    { id: "roots", name: "Roots", icon: "🥕" },
+    
+  ]
   const products = useStore((state: CartState) => state.products)
   const setProducts = useStore((state: CartState) => state.setProducts)
   const supabase = createClient()
-  const [offers, setOffers] = useState<any[]>([]);
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState("ALL");
 
   useEffect(() => {
-    const fetchOffers = async () => {
-      try {
-        const { data, error } = await supabase.from('offers').select('*').eq('is_active', true).order('order_index', { ascending: true });
-        if (!error && data && data.length > 0) {
-          setOffers(data);
-        } else {
-          // Fallback static offers
-          setOffers([
-            { id: '1', tag: 'Special Offer', title: 'Fresh Grocery<br/>Delivered Fast.', subtitle: 'Up to 30% off on all items', button_text: 'Shop Now', background_color: 'bg-primary/20', text_color: 'text-primary' },
-            { id: '2', tag: 'Hot Deal', title: 'Organic Fruits<br/>Weekend Sale.', subtitle: 'Buy 1 Get 1 Free on all Berries', button_text: 'Claim Coupon', background_color: 'bg-[#fbbf24]/20', text_color: 'text-[#f59e0b]' },
-            { id: '3', tag: 'Free Delivery', title: 'Unlimited<br/>Free Shipping.', subtitle: 'On orders above ₹500.00', button_text: 'Explore Items', background_color: 'bg-blue-500/10', text_color: 'text-blue-500' }
-          ]);
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchOffers();
-
     const fetchProducts = async () => {
       const { data } = await supabase.from('products').select('*')
       if (data) {
@@ -70,63 +56,123 @@ export default function Home() {
       <RestockNotification />
       <TopNavbar />
 
-      <div className="px-4 py-6 lg:px-8 space-y-8 max-w-7xl mx-auto">
-        <div className="hidden lg:block w-full max-w-xl">
-          <SearchBar />
+      <div className="hidden lg:block w-full max-w-xl mx-auto px-4 mt-6">
+        <SearchBar />
+      </div>
+
+      {/* Hero Section - Edge to Edge */}
+      <section className="relative w-full h-[400px] md:h-[500px] overflow-hidden group mt-6">
+        <img
+          src="/placeholder.png"
+          alt="Fresh Daily Produce"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-black/40" />
+        <div className="relative z-10 h-full flex flex-col items-center justify-center p-6 text-center text-white w-full mx-auto max-w-7xl">
+          <h3 className="text-sm md:text-xl font-bold tracking-[0.3em] uppercase mb-1 md:mb-2">
+            Fresh Food
+          </h3>
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-black mb-4 leading-tight tracking-tight uppercase">
+            Simply Delicious
+          </h1>
+          <p className="text-white/90 text-base md:text-xl font-medium mb-8 max-w-2xl">
+            We supply highly quality organic products
+          </p>
+          <button 
+            onClick={() => document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' })}
+            className="bg-white text-[#5b8744] font-bold text-sm md:text-base py-3 px-8 rounded-full hover:bg-gray-100 transition-all active:scale-95 shadow-soft flex items-center gap-2 uppercase tracking-wide"
+          >
+            Shop Now <ArrowRight size={16} />
+          </button>
         </div>
+      </section>
 
-        <section className="relative w-full overflow-hidden rounded-4xl">
-          <div className="flex w-max animate-marquee gap-4 pr-4 hover:[animation-play-state:paused]">
-            {/* Duplicated list to create infinite seamless loop */}
-            {[1, 2].map((groupIndex) => (
-              <div key={groupIndex} className="flex gap-4">
-                {offers?.length > 0 ? offers.map((offer) => (
-                  <div key={offer.id} className={`${offer.background_color || 'bg-primary/20'} rounded-4xl p-6 lg:p-10 flex flex-col justify-center relative overflow-hidden shadow-sm w-[85vw] max-w-sm lg:max-w-xl shrink-0 group`}>
-                    <div className="relative z-10">
-                      <span className={`inline-block px-3 py-1 bg-white ${offer.text_color || 'text-primary'} text-[10px] font-bold tracking-wider uppercase rounded-full mb-4 shadow-sm backdrop-blur-sm bg-white/90`}>{offer.tag}</span>
-                      <h2
-                        className="text-2xl md:text-3xl lg:text-4xl font-black text-text-primary mb-2 -tracking-wide leading-tight group-hover:scale-[1.02] origin-left transition-transform duration-300"
-                        dangerouslySetInnerHTML={{ __html: offer.title }}
-                      />
-                      <p className="text-text-secondary text-sm md:text-base font-medium mb-6 opacity-90">{offer.subtitle}</p>
-                      <button className={`bg-white ${offer.text_color || 'text-primary'} font-bold py-3 px-6 rounded-2xl hover:opacity-90 transition-all active:scale-95 shadow-soft border border-black/5`}>
-                        {offer.button_text}
-                      </button>
-                    </div>
-                    <div className="absolute right-0 bottom-0 w-48 h-48 bg-black/5 rounded-full blur-3xl translate-x-1/4 translate-y-1/4 z-0 group-hover:scale-150 transition-transform duration-1000" />
-                  </div>
-                )) : (
-                  <div className="bg-gray-100 rounded-4xl p-6 lg:p-10 flex flex-col justify-center relative overflow-hidden shadow-sm w-[85vw] max-w-sm lg:max-w-xl shrink-0">
-                    <p className="text-text-secondary">No offers available</p>
-                  </div>
-                )}
-              </div>
+      <div className="px-4 py-8 lg:px-8 space-y-12 max-w-7xl mx-auto">
+        {/* Banners Section */}
+        <section className="grid grid-cols-2 gap-2 sm:gap-4 lg:gap-8">
+          {/* Left Banner */}
+          <div className="bg-[#e9f5e1] rounded-lg p-3 sm:p-6 md:p-8 flex items-center justify-between relative overflow-hidden group min-h-[160px] md:min-h-[220px]">
+            <div className="relative z-10 max-w-[65%] flex flex-col items-start text-left">
+              <span className="text-[#5b8744] text-[8px] sm:text-[10px] md:text-xs font-bold tracking-widest uppercase mb-1">Vegetable</span>
+              <h3 className="text-sm sm:text-2xl md:text-3xl font-black text-gray-900 mb-1 sm:mb-2 uppercase leading-tight tracking-tight">Green World</h3>
+              <p className="text-gray-600 text-[9px] sm:text-xs md:text-sm font-medium mb-3 sm:mb-5 italic">Get 40% OFF items.</p>
+              <button className="bg-white text-gray-800 font-bold text-[9px] sm:text-xs py-1.5 px-3 sm:py-2 sm:px-5 rounded-full hover:bg-gray-50 transition-all flex items-center gap-1 sm:gap-1.5 uppercase shadow-sm">
+                Learn More <ArrowRight size={12} className="text-primary sm:w-[14px] sm:h-[14px]" />
+              </button>
+            </div>
+            <div className="absolute right-0 top-0 bottom-0 w-[45%] flex items-center justify-center opacity-90 group-hover:scale-105 transition-transform duration-500">
+              <img src="/greenleafy.png" alt="Vegetables Banner" className="object-contain w-full h-full p-2 sm:p-4" />
+            </div>
+          </div>
+
+          {/* Right Banner */}
+          <div className="bg-[#fff3c7] rounded-lg p-3 sm:p-6 md:p-8 flex items-center justify-between relative overflow-hidden group min-h-[160px] md:min-h-[220px]">
+            <div className="relative z-10 max-w-[65%] flex flex-col items-start text-left">
+              <span className="text-[#b98a3b] text-[8px] sm:text-[10px] md:text-xs font-bold tracking-widest uppercase mb-1">Fresh Fruits</span>
+              <h3 className="text-sm sm:text-2xl md:text-3xl font-black text-gray-900 mb-1 sm:mb-2 uppercase leading-tight tracking-tight">Healthy Food</h3>
+              <p className="text-gray-600 text-[9px] sm:text-xs md:text-sm font-medium mb-3 sm:mb-5 italic">Get 60% OFF items.</p>
+              <button className="bg-white text-gray-800 font-bold text-[9px] sm:text-xs py-1.5 px-3 sm:py-2 sm:px-5 rounded-full hover:bg-gray-50 transition-all flex items-center gap-1 sm:gap-1.5 uppercase shadow-sm">
+                Learn More <ArrowRight size={12} className="text-primary sm:w-[14px] sm:h-[14px]" />
+              </button>
+            </div>
+            <div className="absolute right-0 top-0 bottom-0 w-[45%] flex items-center justify-center opacity-90 group-hover:scale-105 transition-transform duration-500">
+              <img src="/rightbanner.png" alt="Fruits Banner" className="object-contain w-full h-full p-2 sm:p-4" />
+            </div>
+          </div>
+        </section>
+
+        {/* Categories Section */}
+        <section className="relative bg-white py-2 border-y border-gray-100 -mx-2 lg:mx-0 lg:border-x px-4 lg:rounded-xl">
+          
+          <div className="flex gap-6 md:gap-8 overflow-x-auto scrollbar-hide px-10 md:justify-center">
+            {categoriesList.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => setActiveCategory(c.id === 'ALL' ? 'ALL' : (activeCategory === c.id ? 'ALL' : c.id))}
+                className="flex flex-col items-center justify-center gap-3 min-w-[70px] group transition-all"
+              >
+                <div className={`w-14 h-14 md:w-16 md:h-16 flex items-center justify-center rounded-full bg-gray-50 group-hover:bg-primary/10 transition-colors text-2xl md:text-3xl ${activeCategory === c.id ? 'ring-2 ring-primary bg-primary/10' : ''}`}>
+                  {c.icon}
+                </div>
+                <span className={`text-[10px] md:text-xs font-bold tracking-widest uppercase transition-colors ${activeCategory === c.id ? 'text-primary' : 'text-gray-500 group-hover:text-primary'}`}>
+                  {c.name}
+                </span>
+              </button>
             ))}
           </div>
         </section>
 
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-text-primary tracking-tight">Categories</h3>
-
-            {/* <button className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors"></button> */}
-          </div>
-          <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4 lg:mx-0 lg:px-0">
-            {categories.map((c) => (
-              <CategoryChip key={c} label={c} active={activeCategory === c} onClick={() => setActiveCategory(c)} />
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-text-primary tracking-tight">
-              {activeCategory === "All" ? "Trending Items" : `${activeCategory}`}
+        {/* Best Seller Section */}
+        <section id="products-section">
+          {/*           
+          <div className="flex flex-col items-center justify-center mb-8 text-center pt-6">
+            <h3 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight uppercase mb-2">
+              Best Seller
             </h3>
-          </div>
+            <span className="inline-block px-3 py-1 bg-[#86c04f] text-white text-[10px] font-bold tracking-widest uppercase mb-4">
+              So you get to know me better
+            </span>
+          </div> */}
           <ProductGrid>
             {products
-              .filter(p => activeCategory === "All" || p.category === activeCategory)
+              .filter((p) => {
+                if (activeCategory === "ALL") return true;
+                
+                const lowerName = p.name.toLowerCase();
+                const lowerCategory = p.category.toLowerCase();
+                
+                if (activeCategory === "leafy") {
+                  return lowerName.includes("leav") || lowerName.includes("spinach") || lowerName.includes("mint") || lowerName.includes("coriander") || lowerName.includes("cabbage");
+                }
+                if (activeCategory === "fruits") {
+                  return lowerCategory === "fruits" || lowerName.includes("banana") || lowerName.includes("mango") || lowerName.includes("pomgranet");
+                }
+                if (activeCategory === "roots") {
+                  return lowerName.includes("potato") || lowerName.includes("onion") || lowerName.includes("garlic") || lowerName.includes("ginger") || lowerName.includes("carrot") || lowerName.includes("beet");
+                }
+                
+                return lowerCategory === activeCategory || lowerName.includes(activeCategory);
+              })
               .map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

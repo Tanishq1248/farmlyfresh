@@ -120,7 +120,15 @@ export default function CheckoutPage() {
         status: 'pending',
         total_amount: total,
         shipping_address: finalAddressString,
-        shipping_address_data: JSON.stringify(dataToSave)
+        shipping_address_data: JSON.stringify(dataToSave),
+        items: items.map(item => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity,
+          unit: item.unit || "kg",
+          image: item.imageUrl || '/placeholder.png'
+        }))
       })
       
       if (error) {

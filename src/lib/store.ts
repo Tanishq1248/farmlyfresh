@@ -46,6 +46,8 @@ export interface CartState {
   simulateRestock: (productId: string) => void;
   dismissRestockNotification: (productId: string) => void;
   userLocation: string | null;
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (isOpen: boolean) => void;
   setUserLocation: (location: string | null) => void;
 }
 
@@ -57,6 +59,8 @@ export const useStore = create<CartState>((set) => ({
   favorites: [],
   restockNotifications: [],
   products: [],
+  isSidebarOpen: false,
+  setIsSidebarOpen: (isOpen) => set({ isSidebarOpen: isOpen }),
   userLocation: null,
   setUserLocation: (location) => set({ userLocation: location }),
   setUser: (user) => set({ user }),

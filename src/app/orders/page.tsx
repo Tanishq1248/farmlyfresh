@@ -35,8 +35,8 @@ export default function OrdersPage() {
         ...o,
         id: `#ORD-${o.id.split('-')[0].toUpperCase()}`,
         date: new Date(o.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-        items: DUMMY_ORDER_ITEMS,
-        itemsCount: 1,
+        items: o.items || DUMMY_ORDER_ITEMS,
+        itemsCount: o.items ? o.items.length : 1,
         total: parseFloat(o.total_amount)
       }))
       setOrders(formatted)
@@ -106,15 +106,17 @@ export default function OrdersPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="flex -space-x-3">
-                          {order.items.map((item: any, index: number) => (
+                          {order.items.slice(0, 3).map((item: any, index: number) => (
                             <div key={index} className="w-10 h-10 rounded-full border-2 border-white bg-gray-100 overflow-hidden relative shadow-sm">
-                              <Image src={item.image} alt={item.name} fill className="object-cover scale-110" sizes="40px" />
+                              <Image src={item.image || '/placeholder.png'} alt={item.name} fill className="object-cover scale-110" sizes="40px" />
                             </div>
                           ))}
                         </div>
-                        <span className="text-xs font-semibold text-text-secondary ml-3 bg-gray-50 px-2 py-1 rounded-lg">
-                          +{order.itemsCount} items
-                        </span>
+                        {order.itemsCount > 3 && (
+                          <span className="text-xs font-semibold text-text-secondary ml-3 bg-gray-50 px-2 py-1 rounded-lg">
+                            +{order.itemsCount - 3} items
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-4">
@@ -163,16 +165,24 @@ export default function OrdersPage() {
               <div>
                 <h3 className="text-sm font-bold text-text-primary mb-3">Items Ordered</h3>
                 <div className="space-y-3">
-                  {selectedOrder.items.map((item: any, idx: number) => (
+                  {selectedOrder.items.slice(0, 5).map((item: any, idx: number) => (
                     <div key={idx} className="flex items-center gap-3 bg-gray-50 p-2 rounded-2xl border border-gray-100">
                       <div className="w-12 h-12 bg-white rounded-xl overflow-hidden relative shadow-sm shrink-0">
-                        <Image src={item.image} alt={item.name} fill className="object-cover" />
+                        <Image src={item.image || '/placeholder.png'} alt={item.name} fill className="object-cover" sizes="48px" />
                       </div>
-                      <p className="text-sm font-semibold text-text-primary">{item.name}</p>
+                      <div className="flex-1">
+                        <p className="text-sm font-semibold text-text-primary">{item.name}</p>
+                        <p className="text-xs text-text-secondary font-medium">Qty: {item.quantity} {item.unit || ''}</p>
+                      </div>
+                      <div className="text-right pr-2">
+                        <p className="text-sm font-bold text-text-primary">
+                          ₹{item.price ? (item.price * (item.quantity || 1)).toFixed(2) : '0.00'}
+                        </p>
+                      </div>
                     </div>
                   ))}
-                  {selectedOrder.itemsCount > 2 && (
-                    <p className="text-xs text-center font-bold text-text-secondary w-full">+ {selectedOrder.itemsCount - 2} more items</p>
+                  {selectedOrder.itemsCount > 5 && (
+                    <p className="text-xs text-center font-bold text-text-secondary w-full">+ {selectedOrder.itemsCount - 5} more items</p>
                   )}
                 </div>
               </div>
