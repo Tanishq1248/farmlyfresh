@@ -34,6 +34,11 @@ export const AuthDialog = () => {
       getSessionUser()
     })
 
+    // Auto-open dialog if URL asks for auth
+    if (typeof window !== 'undefined' && window.location.search.includes('auth=required')) {
+      openAuthDialog('signin')
+    }
+
     return () => subscription.unsubscribe()
   }, [])
 
@@ -68,10 +73,22 @@ export const AuthDialog = () => {
       } else if (authMode === 'signup') {
         const result = await signUp(email, password, username, phone)
         if (result.error) throw new Error(result.error)
+        
+        // Clear auth=required from URL if present
+        if (window.location.search.includes('auth=required')) {
+          window.history.replaceState({}, '', window.location.pathname)
+        }
+        
         closeDialog()
       } else {
         const result = await signIn(email, password)
         if (result.error) throw new Error(result.error)
+        
+        // Clear auth=required from URL if present
+        if (window.location.search.includes('auth=required')) {
+          window.history.replaceState({}, '', window.location.pathname)
+        }
+        
         closeDialog()
       }
     } catch (err: unknown) {

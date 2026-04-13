@@ -218,7 +218,7 @@ export default function DashboardOverview() {
               ) : topProducts.map((p, i) => (
                 <div key={p.id || i} className="flex items-center gap-3 group cursor-pointer p-2 -m-2 rounded-xl hover:bg-gray-50 transition-colors">
                    <div className="relative w-12 h-12">
-                     <Image src={p.img || '/placeholder.png'} alt={p.name || 'Product'} fill className="rounded-xl object-cover border border-gray-100 shadow-sm" sizes="48px" />
+                     <Image src={p.img || '/placeholder.png'} alt={p.name || 'Product'} fill unoptimized className="rounded-xl object-cover border border-gray-100 shadow-sm" sizes="48px" />
                    </div>
                    <div className="flex-1">
                       <h4 className="font-bold text-gray-900 text-sm group-hover:text-primary transition-colors">{p.name}</h4>

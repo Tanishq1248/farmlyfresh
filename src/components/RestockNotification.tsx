@@ -27,7 +27,7 @@ export const RestockNotification = () => {
             className="bg-white rounded-2xl p-3 shadow-lg border border-gray-100 flex items-center gap-3 overflow-hidden relative"
           >
             <div className="w-12 h-12 relative rounded-xl overflow-hidden bg-gray-50 flex-shrink-0">
-               <Image src={product!.imageUrl} fill className="object-cover" alt={product!.name} />
+               <Image src={product!.imageUrl} fill unoptimized className="object-cover" alt={product!.name} />
             </div>
             
             <div className="flex-1 min-w-0">

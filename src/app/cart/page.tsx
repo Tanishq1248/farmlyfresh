@@ -135,7 +135,7 @@ export default function CartPage() {
                   <div key={item.id} className="bg-white border-2 border-white lg:border-gray-50 shadow-[0_2px_16px_rgba(0,0,0,0.03)] rounded-[1.5rem] p-3 pl-4 flex gap-4 h-[110px] relative items-center transition-all hover:border-gray-100 hover:shadow-[0_8px_30px_rgba(0,0,0,0.04)] group">
                     {/* Image */}
                     <div className="w-[76px] h-[76px] bg-[#f8f9fa] rounded-xl flex items-center justify-center relative overflow-hidden shrink-0 shadow-inner">
-                      <Image src={item.imageUrl} alt={item.name} fill className="object-cover scale-105 group-hover:scale-110 transition-transform duration-500" sizes="100px" />
+                      <Image src={item.imageUrl} alt={item.name} fill unoptimized className="object-cover scale-105 group-hover:scale-110 transition-transform duration-500" sizes="100px" />
                     </div>
                     
                     {/* Info */}

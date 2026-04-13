@@ -365,7 +365,7 @@ export default function CheckoutPage() {
                  ) : items.map(item => (
                    <div key={item.id} className="flex gap-4 items-center bg-white border border-gray-100 rounded-2xl p-3 shadow-sm hover:border-gray-200 transition-colors relative">
                      <div className="w-[72px] h-[72px] bg-gray-50 rounded-xl overflow-hidden relative shrink-0">
-                       <Image src={item.imageUrl} alt={item.name} fill className="object-cover scale-110" sizes="72px"/>
+                       <Image src={item.imageUrl} alt={item.name} fill unoptimized className="object-cover scale-110" sizes="72px"/>
                      </div>
                      <div className="flex-1">
                        <h4 className="text-sm font-bold truncate pr-6">{item.name}</h4>

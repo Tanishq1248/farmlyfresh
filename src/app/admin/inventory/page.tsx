@@ -266,7 +266,7 @@ export default function InventoryDashboard() {
                       <tr key={row.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors group relative">
                          <td className="px-6 py-4 flex items-center gap-3">
                             <div className="relative w-10 h-10 rounded-lg bg-gray-50 border border-gray-100 overflow-hidden shrink-0">
-                               <Image src={imgSrc} alt="" fill className="w-full h-full object-cover" sizes="40px" />
+                               <Image src={imgSrc} alt="" fill unoptimized className="w-full h-full object-cover" sizes="40px" />
                             </div>
                             <div>
                                <p className="font-bold text-gray-900 text-sm leading-tight">{row.name}</p>

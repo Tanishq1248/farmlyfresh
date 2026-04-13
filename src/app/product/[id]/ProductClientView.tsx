@@ -119,12 +119,12 @@ export default function ProductClientView({ product: initialProduct }: { product
            {/* Left: Images */}
            <div className="flex flex-col gap-4">
               <div className="aspect-square w-full max-w-[400px] mx-auto bg-gray-50/50 rounded-3xl border border-gray-100 flex items-center justify-center relative overflow-hidden p-6 sm:p-10 shadow-sm transition-transform hover:scale-[1.02] duration-300">
-                 <Image src={product.imageUrl} alt={product.name} fill className="object-contain p-4 drop-shadow-xl" priority sizes="(max-width: 768px) 100vw, 400px" />
+                 <Image src={product.imageUrl} alt={product.name} fill unoptimized className="object-contain p-4 drop-shadow-xl" priority sizes="(max-width: 768px) 100vw, 400px" />
               </div>
               <div className="flex gap-4 justify-center">
                 {thumbnails.map((img, i) => (
                   <button key={i} className={`aspect-square w-20 sm:w-24 bg-gray-50 rounded-2xl flex items-center justify-center relative overflow-hidden border-2 transition-all ${i === 0 ? 'border-primary ring-2 ring-primary/20 shadow-sm' : 'border-gray-100 hover:border-gray-300 hover:shadow-sm'}`}>
-                    <Image src={img} alt={`Thumbnail ${i}`} fill className="object-contain p-2 hover:scale-110 transition-transform duration-300" sizes="96px" />
+                    <Image src={img} alt={`Thumbnail ${i}`} fill unoptimized className="object-contain p-2 hover:scale-110 transition-transform duration-300" sizes="96px" />
                   </button>
                 ))}
               </div>

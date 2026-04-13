@@ -1,11 +1,17 @@
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
-import { BottomNavigation } from "@/components/BottomNavigation";
-import { AuthDialog } from "@/components/AuthDialog";
 import { GlobalShortcut } from "@/components/GlobalShortcut";
+
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "900"], variable: "--font-inter" });
+
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
-import { PWAEnabler } from "@/components/PWAEnabler"
+import dynamic from "next/dynamic";
+
+const AuthDialog = dynamic(() => import("@/components/AuthDialog").then(mod => mod.AuthDialog));
+const PWAEnabler = dynamic(() => import("@/components/PWAEnabler").then(mod => mod.PWAEnabler));
+const BottomNavigation = dynamic(() => import("@/components/BottomNavigation").then(mod => mod.BottomNavigation));
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://yourdomain.com"),
@@ -15,7 +21,7 @@ export const metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "ShreeNathAgro",
+    title: "VedikaVegetable",
   },
   openGraph: {
     title: "ShreeNathAgro",
@@ -55,7 +61,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased min-h-screen bg-background">
+      <body className={`${inter.variable} font-sans antialiased min-h-screen bg-background`}>
         <PWAEnabler />
         <GlobalShortcut />
         <Analytics/>
