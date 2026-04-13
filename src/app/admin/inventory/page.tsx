@@ -19,6 +19,7 @@ interface ProductItem {
   name: string;
   category: string;
   price: number;
+  original_price?: number;
   description: string;
   image_url: string;
   stock_quantity: number;
@@ -33,7 +34,7 @@ export default function InventoryDashboard() {
 
   // Form State
   const [formData, setFormData] = useState({
-    name: "", category: "Fruits", price: "", description: "", stock_quantity: "0", unit: "kg"
+    name: "", category: "Fruits", price: "", original_price: "", description: "", stock_quantity: "0", unit: "kg"
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
@@ -41,7 +42,7 @@ export default function InventoryDashboard() {
 
   const openAddModal = () => {
     setEditingProductId(null);
-    setFormData({ name: "", category: "Fruits", price: "", description: "", stock_quantity: "0", unit: "kg" });
+    setFormData({ name: "", category: "Fruits", price: "", original_price: "", description: "", stock_quantity: "0", unit: "kg" });
     setImageFile(null);
     setIsModalOpen(true);
   };
@@ -52,6 +53,7 @@ export default function InventoryDashboard() {
       name: product.name,
       category: product.category,
       price: product.price.toString(),
+      original_price: product.original_price ? product.original_price.toString() : "",
       description: product.description || "",
       stock_quantity: product.stock_quantity.toString(),
       unit: product.unit || "kg"
@@ -141,6 +143,7 @@ export default function InventoryDashboard() {
       name: formData.name,
       category: formData.category,
       price: parseFloat(formData.price),
+      original_price: formData.original_price ? parseFloat(formData.original_price) : null,
       description: formData.description,
       stock_quantity: parseInt(formData.stock_quantity),
       unit: formData.unit
@@ -331,8 +334,12 @@ export default function InventoryDashboard() {
                      </select>
                    </div>
                    <div>
-                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Price (₹)</label>
+                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">New Price (₹)</label>
                      <input required type="number" step="0.01" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} placeholder="Sale Price (e.g. 40)" className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 transition-colors" />
+                   </div>
+                   <div>
+                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Old Price (₹) - Optional</label>
+                     <input type="number" step="0.01" value={formData.original_price} onChange={(e) => setFormData({...formData, original_price: e.target.value})} placeholder="Original Price (e.g. 50)" className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white bg-gray-50 transition-colors" />
                    </div>
                    <div>
                      <label htmlFor="unit" className="block text-sm font-semibold text-gray-700 mb-1.5">Unit (e.g. kg, 50 gm)</label>

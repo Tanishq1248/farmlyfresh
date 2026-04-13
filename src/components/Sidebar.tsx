@@ -46,7 +46,7 @@ export const Sidebar = () => {
         <div className="flex items-center justify-between mb-10 px-2">
           <div className="flex items-center gap-3">
             <div className="relative w-14 h-14 shrink-0 mix-blend-multiply">
-              <Image src="/logo.png" alt="ShreeNathAgro Logo" fill className="object-contain" sizes="56px" />
+              <Image src="/logo.png" alt="VedikaVegetable Logo" fill className="object-contain" sizes="56px" />
             </div>
             <span className="text-xl font-bold tracking-tight text-text-primary">Vedika vegetables</span>
           </div>

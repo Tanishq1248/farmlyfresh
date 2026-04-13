@@ -1,10 +1,7 @@
-import { TopNavbar } from "@/components/TopNavbar"
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react"
-import Image from "next/image"
-import dynamic from "next/dynamic"
 import { createClient } from "@supabase/supabase-js"
 import { StoreInitializer } from "@/components/StoreInitializer"
 import HomePageClient from "./HomePageClient"
+import { Product } from "@/lib/store"
 
 // Use supabase-js directly for server fetching without auth context overhead if not needed, 
 // or use @supabase/ssr. We'll use a direct anonymous fetch for public products.
@@ -16,9 +13,9 @@ export default async function Home() {
   // Fetch early, fetch once (Server-side)
   const { data } = await supabase.from('products').select('*');
   
-  let mappedProducts = [];
+  let mappedProducts: Product[] = [];
   if (data) {
-    mappedProducts = data.map((item: any) => {
+    mappedProducts = data.map((item) => {
       let parsedImageUrl = Array.isArray(item.image_url) ? item.image_url[0] : (item.image_url || '/placeholder.png');
       if (!parsedImageUrl.startsWith('http') && !parsedImageUrl.startsWith('/')) {
         parsedImageUrl = '/placeholder.png';

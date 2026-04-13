@@ -1,9 +1,10 @@
-import { Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
 import { GlobalShortcut } from "@/components/GlobalShortcut";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "900"], variable: "--font-inter" });
+const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-plus-jakarta-sans" });
 
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
@@ -15,7 +16,7 @@ const BottomNavigation = dynamic(() => import("@/components/BottomNavigation").t
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://yourdomain.com"),
-  title: "ShreeNathAgro",
+  title: "VedikaVegetable",
   description: "Fresh groceries delivered to your door",
   manifest: "/manifest.json",
   appleWebApp: {
@@ -24,16 +25,16 @@ export const metadata = {
     title: "VedikaVegetable",
   },
   openGraph: {
-    title: "ShreeNathAgro",
+    title: "VedikaVegetable",
     description: "Your fast and fresh grocery delivery app. Order fresh fruits and vegetables online.",
     url: "/",
-    siteName: "ShreeNathAgro",
+    siteName: "VedikaVegetable",
     images: [
       {
         url: "/placeholder.png", // Ensure you have this image or a /preview.png in your public folder
         width: 1200,
         height: 630,
-        alt: "ShreeNathAgro Preview",
+        alt: "VedikaVegetable Preview",
       }
     ],
     locale: "en_IN",
@@ -41,7 +42,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "ShreeNathAgro",
+    title: "VedikaVegetable",
     description: "Your fast and fresh grocery delivery app. Order fresh fruits and vegetables online.",
     images: ["/placeholder.png"], // Ensure you have this image in your public folder
   },
@@ -61,7 +62,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} font-sans antialiased min-h-screen bg-background`}>
+      <body className={`${inter.variable} ${plusJakartaSans.variable} font-sans antialiased min-h-screen bg-background`}>
         <PWAEnabler />
         <GlobalShortcut />
         <Analytics/>

@@ -34,16 +34,12 @@ export const ProductCard = ({ product }: { product: Product }) => {
         <Heart size={16} fill={isFavorite ? "currentColor" : "none"} className={isFavorite ? "text-red-500" : ""} />
       </button>
 
-      {/* Badge container - Only show if there is a discount */}
+      {/* Save Label - Only show if there is a discount */}
       {discountPercent > 0 && (
         <div 
-          className="absolute top-0 left-4 bg-[#216cf2] text-white flex flex-col items-center justify-center z-10 w-12 pt-2 pb-3 font-black tracking-tight"
-          style={{
-            clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 50% 88%, 0% 100%)',
-          }}
+          className="absolute top-3 left-3 bg-[#ee4448] text-white flex items-center justify-center z-10 px-2.5 py-0.5 rounded-md font-extrabold tracking-wide shadow-[0_4px_8px_rgba(238,68,72,0.3)]"
         >
-          <span className="text-[13px] leading-tight mt-0.5">{discountPercent}%</span>
-          <span className="text-[10px] leading-tight">OFF</span>
+          <span className="text-[13px] leading-tight">Save {discountPercent}%</span>
         </div>
       )}
 
@@ -77,7 +73,10 @@ export const ProductCard = ({ product }: { product: Product }) => {
           <div className="flex flex-col leading-none gap-1">
             <span className="text-[16px] font-bold text-gray-900 tracking-tight">₹{Math.round(product.price)}</span>
             {discountPercent > 0 && (
-              <span className="text-[12px] text-gray-500 line-through font-medium opacity-80">₹{Math.round(originalPrice)}</span>
+              <span className="text-[12px] font-semibold text-gray-400 relative inline-block w-fit">
+                <span className="absolute inset-0 top-1/2 h-[1px] bg-red-500 transform -rotate-6"></span>
+                ₹{Math.round(originalPrice)}
+              </span>
             )}
           </div>
 

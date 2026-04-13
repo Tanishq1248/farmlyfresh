@@ -27,6 +27,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'sans-serif'],
+        headline: ['var(--font-plus-jakarta-sans)', 'sans-serif'],
+        body: ['var(--font-inter)', 'sans-serif'],
       },
       borderRadius: {
         '2xl': '1rem',

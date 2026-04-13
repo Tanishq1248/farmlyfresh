@@ -30,7 +30,7 @@ export const TopNavbar = () => {
           </button>
           <Link href="/" className="flex items-center gap-2 sm:gap-3">
             <div className="relative w-14 h-14 sm:w-16 sm:h-16 shrink-0 flex mix-blend-multiply">
-              <Image src="/logo.png" alt="ShreeNathAgro Logo" fill className="object-contain" sizes="64px" />
+              <Image src="/logo.png" alt="VedikaVegetable Logo" fill className="object-contain" sizes="64px" />
             </div>
             <span className="text-xl font-bold tracking-tight text-text-primary hidden sm:block">Vedika vegetables</span>
           </Link>
