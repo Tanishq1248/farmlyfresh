@@ -170,7 +170,7 @@ export default function InventoryDashboard() {
     if (!error) {
       setIsModalOpen(false);
       setEditingProductId(null);
-      setFormData({ name: "", category: "Fruits", price: "", description: "", stock_quantity: "0", unit: "kg" });
+      setFormData({ name: "", category: "Fruits", price: "", original_price: "", description: "", stock_quantity: "0", unit: "kg" });
       setImageFile(null);
       fetchProducts();
     } else {
